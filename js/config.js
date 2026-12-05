@@ -9,9 +9,9 @@
 // site's use), but you can move the calls to a small server later.
 
 window.LEVELHONEY_CONFIG = {
-  RAWG_KEY: "",
-  FLICKHONEY_URL: "https://films.nickar82.com",            // "Movies" link (change to https://flickhoney.com later)
-  BINGEHONEY_URL: "https://nickar82.github.io/bingehoney", // "Series" link (change to https://bingehoney.com later)
+  RAWG_KEY: "5f5954362479493d8f1c6641c469fede",
+  FLICKHONEY_URL: "https://flickhoney.com",   // "Movies" link
+  BINGEHONEY_URL: "https://bingehoney.com",   // "Series" link
   STORE_REGION: "en-us", // language/region used in store search links (PlayStation, Xbox, Epic), e.g. "en-gb"
 
   // ---- Ads (Google AdSense) ----

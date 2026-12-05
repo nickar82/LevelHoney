@@ -1,7 +1,7 @@
 # LevelHoney
 
-Video game wiki, sister site of [Flickhoney](https://films.nickar82.com) (movies) and
-[BingeHoney](https://nickar82.github.io/bingehoney) (TV series): every game with ratings (RAWG players, Metacritic
+Video game wiki, sister site of [Flickhoney](https://flickhoney.com) (movies) and
+[BingeHoney](https://bingehoney.com) (TV series): every game with ratings (RAWG players, Metacritic
 per platform, OpenCritic, Steam, HowLongToBeat), trailers, screenshots, developers and publishers, soundtrack with
 previews, player reviews, series and DLC, where to buy, and lists (To play / Playing / Finished / Abandoned).
 A Nickar Electronic Games '82 project. Same design and code structure as Flickhoney and BingeHoney.

@@ -9,7 +9,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const base = window.LEVELHONEY_CONFIG || {};
-const cfg = Object.assign({ RAWG_KEY: "", FLICKHONEY_URL: "https://films.nickar82.com", BINGEHONEY_URL: "https://nickar82.github.io/bingehoney", STORE_REGION: "en-us" }, base);
+const cfg = Object.assign({ RAWG_KEY: "", FLICKHONEY_URL: "https://flickhoney.com", BINGEHONEY_URL: "https://bingehoney.com", STORE_REGION: "en-us" }, base);
 const saved = store.get(SKEY, {});
 if (saved.RAWG_KEY) cfg.RAWG_KEY = saved.RAWG_KEY;
 
