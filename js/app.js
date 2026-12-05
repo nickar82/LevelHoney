@@ -573,7 +573,7 @@ async function showMovie(id) {
   Promise.all([ex.series, ex.adds, ex.parents]).then(([se, ad, pa]) => {
     if (!live()) return;
     m._series = se.results || []; m._adds = ad.results || []; m._parents = pa.results || [];
-    renderSeries(m); loadRecs(m, tags);
+    renderSeries(m); loadRecs(m);
   });
 }
 function trailerHTML(m, vids, cover) {
@@ -682,17 +682,36 @@ function colsHTML() {
   }).join("")}</div>`;
 }
 
-/* more like this: same main genre plus the game's most distinctive tag */
-async function loadRecs(m, tags) {
-  const g = (m.genres || [])[0], skip = new Set([m.id, ...(m._series || []).map(x => x.id), ...(m._adds || []).map(x => x.id)]);
-  const t = [...tags].filter(x => x.games_count > 50).sort((a, b) => a.games_count - b.games_count)[0];
+/* more like this: RAWG's own "suggested" list needs a paid plan, so we build it.
+   Fetch games sharing the game's most telling tags, then score every candidate by how many
+   telling tags and genres it shares (rare tags like "metroidvania" count much more than "2D"). */
+const NOISE_TAG = /steam|controller|achievement|cloud|trading|soundtrack|^singleplayer$|^multiplayer$|online|^co-op$|^vr$|remote-play|stats|leaderboard|in-app|free-to-play|early-access|ray-tracing|hdr|keyboard|tablet|workshop|captions|commentary|valve|moddable|editor|full-audio|cross-platform|split-screen|^pvp$|^pve$|mmo|great-|^2d$|^3d$|^fps$|^tps$|^classic$|^old-school$|^cute$|^funny$|^atmospheric$|exploration|story-rich|^fantasy$|^violent$|^gore$|^blood$|^nudity$|^mature$|^sexual|^female-protagonist$|^first-person$|^third-person$|^multiple-endings$|^replay-value$|^difficult$|^physics$|^singleplayer/;
+const tagW = t => Math.log(500000 / Math.max(50, t.games_count || 500000));
+const goodTags = tags => (tags || []).filter(t => t.language === "eng" && !NOISE_TAG.test(t.slug));
+async function loadRecs(m) {
+  const skip = new Set([m.id, ...(m._series || []).map(x => x.id), ...(m._adds || []).map(x => x.id), ...(m._parents || []).map(x => x.id)]);
+  const mine = goodTags(m.tags), mineIds = new Map(mine.map(t => [t.id, t])), genres = new Set((m.genres || []).map(g => g.id));
+  // seed queries: the 3 most telling tags that still have enough games, plus genres + best tag
+  const seeds = mine.filter(t => t.games_count >= 150).sort((a, b) => a.games_count - b.games_count).slice(0, 3);
+  const qs = seeds.map(t => ({ tags: t.id, ordering: "-added", page_size: 40, exclude_additions: true }));
+  if (genres.size && seeds[0]) qs.push({ genres: [...genres].join(","), tags: seeds.slice(0, 2).map(t => t.id).join(","), ordering: "-rating", metacritic: "70,100", page_size: 40, exclude_additions: true });
+  if (!qs.length && genres.size) qs.push({ genres: [...genres][0], ordering: "-added", page_size: 40, exclude_additions: true });
   try {
-    let list = [];
-    if (g && t) list = (await rawg("/games", { genres: g.id, tags: t.id, ordering: "-added", page_size: 20, exclude_additions: true })).results;
-    if (list.filter(x => !skip.has(x.id)).length < 6 && g) list = list.concat((await rawg("/games", { genres: g.id, ordering: "-added", page_size: 20, metacritic: m.metacritic ? `${Math.max(1, m.metacritic - 15)},100` : "", exclude_additions: true })).results);
-    list = list.filter((x, i, a) => !skip.has(x.id) && a.findIndex(y => y.id === x.id) === i).slice(0, 14);
-    if (curMovie !== m || !list.length || !$("#recsRow")) return;
-    $("#recsRow").innerHTML = list.map(x => card(x)).join(""); $("#recsSec").hidden = false;
+    const pools = await Promise.all(qs.map(q => soft(rawg("/games", q))));
+    if (curMovie !== m || !$("#recsRow")) return;
+    const seen = new Map();
+    for (const d of pools) for (const g of d.results || []) if (!skip.has(g.id) && !seen.has(g.id) && !/\b(dlc|soundtrack|season pass|expansion)\b/i.test(g.name)) seen.set(g.id, g);
+    const nm0 = m.name.toLowerCase().split(/[:\-–]/)[0].trim();
+    const scored = [...seen.values()].map(g => {
+      const shared = goodTags(g.tags).filter(t => mineIds.has(t.id));
+      let sc = shared.reduce((a, t) => a + tagW(t), 0) + (g.genres || []).filter(x => genres.has(x.id)).length * 1.5;
+      if (shared.length < 2) sc *= .4;                        // one shared tag is weak evidence
+      if (g.name.toLowerCase().startsWith(nm0) && nm0.length > 3) sc *= .3; // same-name spin-offs already shown in the series
+      sc += Math.log10((g.added || 0) + 10) * .6 + (g.metacritic ? (g.metacritic - 70) / 30 : 0); // prefer known, well-rated games on ties
+      return [sc, g];
+    }).sort((a, b) => b[0] - a[0]).slice(0, 14).map(x => x[1]);
+    if (!scored.length) return;
+    $("#recsRow").innerHTML = scored.map(x => card(x)).join(""); $("#recsSec").hidden = false;
   } catch {}
 }
 
