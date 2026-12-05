@@ -704,7 +704,9 @@ async function loadRecs(m) {
     const nm0 = m.name.toLowerCase().split(/[:\-–]/)[0].trim();
     const scored = [...seen.values()].map(g => {
       const shared = goodTags(g.tags).filter(t => mineIds.has(t.id));
-      let sc = shared.reduce((a, t) => a + tagW(t), 0) + (g.genres || []).filter(x => genres.has(x.id)).length * 1.5;
+      const gs = (g.genres || []).filter(x => genres.has(x.id)).length;
+      let sc = shared.reduce((a, t) => a + tagW(t), 0) + gs * 1.5;
+      if (genres.size) sc *= .45 + .55 * gs / genres.size;     // same kind of game matters as much as shared tags
       if (shared.length < 2) sc *= .4;                        // one shared tag is weak evidence
       if (g.name.toLowerCase().startsWith(nm0) && nm0.length > 3) sc *= .3; // same-name spin-offs already shown in the series
       sc += Math.log10((g.added || 0) + 10) * .6 + (g.metacritic ? (g.metacritic - 70) / 30 : 0); // prefer known, well-rated games on ties
