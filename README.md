@@ -64,3 +64,23 @@ Same as Flickhoney: put your `ca-pub-...` ID in `ADS.CLIENT`, create ad units `h
 
 ## Credits
 Game data and images: RAWG. Soundtrack previews: Apple iTunes Search API. Store names belong to their owners.
+
+## Sign in (Google and social) with sync
+Visitors can sign in to keep their LevelHoney lists, diary, ratings, settings and Pro on every browser and device.
+LevelHoney uses its **own** Firebase project, so its accounts are independent of the other sites. Free Spark plan is enough.
+The code is `js/account.js` (the same file on every site); the settings are `HONEY_SITE` in `js/config.js`.
+Until `AUTH.FIREBASE.apiKey` is filled, the Sign in button doesn't show.
+
+1. console.firebase.google.com → **Add project** (e.g. "LevelHoney"), Analytics off.
+2. **Build → Authentication → Get started → Sign-in method**: turn on **Google** (public name "LevelHoney", your support email).
+   Others (Facebook, Microsoft, Apple, GitHub, X) need an app at that company first; Firebase shows the steps for each.
+3. **Authentication → Settings → Authorized domains**: add `levelhoney.com`, `www.levelhoney.com` and `nickar82.github.io`.
+4. **Build → Firestore Database → Create database** (production mode, a European location), then **Rules**: paste
+   `firestore.rules` from this repo and **Publish**.
+5. **Project settings → Your apps → Web (</>)** → register "LevelHoney web" → copy `apiKey`, `authDomain`, `projectId`, `appId`
+   into `AUTH.FIREBASE` in `js/config.js`. (These values are meant to be public; the rules keep each person's data private.)
+6. Add more providers to `AUTH.PROVIDERS` after switching them on in step 2.
+
+How sync works: one private document per person (`users/<their id>`) holds this site's saved lists and Pro. When two devices
+changed things, the changes are merged item by item. Signing out keeps the copy in that browser. "Delete account" removes
+the account and the synced copy.

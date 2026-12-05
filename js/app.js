@@ -50,7 +50,6 @@ const ICON = {
   cart: '<svg class="i" viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4H2V2h4.6l.9 2H22l-3.6 8.2a2 2 0 0 1-1.8 1.2H8.1L7 15.5V16h12v2H5v-2.8l1.6-2.8z"/></svg>'
 };
 const nm = m => m.name || m.t || "";
-$$(".sister,[data-sister]").forEach(a => a.href = a.dataset.sister === "series" ? cfg.BINGEHONEY_URL : cfg.FLICKHONEY_URL);
 
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1800); }

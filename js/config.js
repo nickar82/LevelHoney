@@ -42,3 +42,22 @@ window.LEVELHONEY_CONFIG = {
     LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses"
   }
 };
+
+// ---- Sign in + sync across devices (Firebase, free plan is enough) ----
+// LevelHoney has its OWN Firebase project, so its accounts are separate from the other sites.
+// Leave apiKey empty and the Sign in button stays hidden. Setup steps: README → "Sign in".
+window.HONEY_SITE = {
+  ID: "levelhoney",
+  NAME: "LevelHoney",
+  DB_KEY: "levelhoney.db.v1",            // what gets synced: lists, diary, ratings, settings
+  LIC_KEY: "levelhoney.pro.v1",          // and Pro
+  AUTH: {
+    FIREBASE: {                      // Firebase console → Project settings → Your apps → Web app → config
+      apiKey: "",
+      authDomain: "",               // e.g. "levelhoney-app.firebaseapp.com"
+      projectId: "",
+      appId: ""
+    },
+    PROVIDERS: ["google"]           // add "facebook", "microsoft", "apple", "github", "twitter" once switched on in Firebase
+  }
+};
