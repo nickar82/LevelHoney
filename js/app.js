@@ -57,18 +57,45 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 
 /* ---------- API ---------- */
 const cache = new Map();
+// Saved copies of RAWG answers (browser Cache Storage), so pages you've seen open instantly.
+// An old copy is shown at once and quietly refreshed in the background for next time.
+const CNAME = "levelhoney-rawg-v1";
+const ttlFor = path => /^\/(genres|platforms)/.test(path) ? 7 * 864e5 : /^\/games\/[\w-]+(\/|$)/.test(path) ? 864e5 : /^\/(developers|publishers|creators)\//.test(path) ? 3 * 864e5 : 3 * 36e5;
+async function fetchJSON(url) {
+  const r = await fetch(url, { headers: { accept: "application/json" } });
+  if (!r.ok) { const e = new Error("RAWG " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+async function fromCache(key, path) {
+  if (!("caches" in window)) return null;
+  try {
+    const c = await caches.open(CNAME), hit = await c.match(key); if (!hit) return null;
+    const age = Date.now() - +(hit.headers.get("x-at") || 0), data = await hit.json();
+    if (age > ttlFor(path)) fetchJSON(key).then(d => toCache(key, d)).catch(() => {});
+    return data;
+  } catch { return null; }
+}
+function toCache(key, data) {
+  if (!("caches" in window)) return;
+  caches.open(CNAME).then(c => c.put(key, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "x-at": String(Date.now()) } }))).catch(() => {});
+}
 async function rawg(path, params = {}) {
   const u = new URL("https://api.rawg.io/api" + path);
   const p = Object.assign({ key: cfg.RAWG_KEY }, params);
   for (const [k, v] of Object.entries(p)) if (v !== "" && v != null) u.searchParams.set(k, v);
   const key = u.toString();
   if (cache.has(key)) return cache.get(key);
-  const pr = fetch(key, { headers: { accept: "application/json" } })
-    .then(r => { if (!r.ok) { const e = new Error("RAWG " + r.status); e.status = r.status; throw e; } return r.json(); });
+  const pr = fromCache(key, path).then(d => d || fetchJSON(key).then(d2 => { toCache(key, d2); return d2; }));
   cache.set(key, pr);
   pr.catch(() => cache.delete(key));
   return pr;
 }
+// start loading a game page when the pointer rests on its card
+let hoverT;
+document.addEventListener("pointerover", e => {
+  const a = e.target.closest && e.target.closest('a[href^="#game/"]'); clearTimeout(hoverT); if (!a || !cfg.RAWG_KEY) return;
+  hoverT = setTimeout(() => { const id = a.getAttribute("href").slice(6); rawg(`/games/${id}`).catch(() => {}); rawg(`/games/${id}/movies`).catch(() => {}); rawg(`/games/${id}/screenshots`, { page_size: 24 }).catch(() => {}); }, 120);
+});
 const soft = pr => pr.catch(() => ({ results: [] }));
 
 /* ---------- platforms ---------- */
@@ -233,7 +260,7 @@ async function loadMood() {
 $("#moods").onclick = e => { const b = e.target.closest("[data-mood]"); if (b) { mood = +b.dataset.mood; loadMood(); } };
 
 function loadGenreChips() {
-  $("#genreChips").innerHTML = GENRES.map(g => `<button class="chip" data-genre="${esc(g.slug)}">${esc(g.name)}<b>${fmtNum(g.games_count)}</b></button>`).join("");
+  $("#genreChips").innerHTML = GENRES.map(g => `<button class="chip" data-genre="${esc(g.slug)}">${esc(g.name)}<b>${g.games_count ? fmtNum(g.games_count) : ""}</b></button>`).join("");
 }
 $("#genreChips").onclick = e => { const b = e.target.closest("[data-genre]"); if (b) { $("#fGenre").value = b.dataset.genre; $("#q").value = ""; browse(true); $("#browse").scrollIntoView(); } };
 
@@ -461,6 +488,9 @@ async function showMovie(id) {
   const pg = $("#moviePage");
   pg.innerHTML = `<div class="mhero"><div class="in"><div class="skel"></div><div><h1>Loading…</h1></div></div></div>`;
   window.scrollTo(0, 0);
+  // everything starts at once; the page shows as soon as the main info arrives, the rest fills in
+  const ex = { shots: soft(rawg(`/games/${id}/screenshots`, { page_size: 24 })), movies: soft(rawg(`/games/${id}/movies`)), series: soft(rawg(`/games/${id}/game-series`, { page_size: 40 })),
+    adds: soft(rawg(`/games/${id}/additions`, { page_size: 20 })), parents: soft(rawg(`/games/${id}/parent-games`)), team: soft(rawg(`/games/${id}/development-team`, { page_size: 12 })) };
   let m;
   try { m = await rawg(`/games/${id}`); }
   catch (e) { pg.innerHTML = `<div class="sec">${errBox(e)}<p><a class="btn" href="#">Back to LevelHoney</a></p></div>`; return; }
@@ -468,15 +498,6 @@ async function showMovie(id) {
   curMovie = m; remember(m);
   if (db.games[m.id]) { Object.assign(db.games[m.id], MOV.get(String(m.id))); store.set(DBKEY, db); }
   document.title = `${m.name} (${year(m.released) || "TBA"}) · LevelHoney`;
-  const [shots, movies, series, adds, parents, team] = await Promise.all([
-    soft(rawg(`/games/${m.id}/screenshots`, { page_size: 24 })), soft(rawg(`/games/${m.id}/movies`)), soft(rawg(`/games/${m.id}/game-series`, { page_size: 40 })),
-    soft(rawg(`/games/${m.id}/additions`, { page_size: 20 })), soft(rawg(`/games/${m.id}/parent-games`)), soft(rawg(`/games/${m.id}/development-team`, { page_size: 12 }))
-  ]);
-  if (curMovie !== m) return;
-  m._series = series.results || []; m._adds = adds.results || []; m._parents = parents.results || [];
-  const pics = (shots.results || []).filter(s => !s.is_deleted).map(s => s.image);
-  if (!pics.length && m.background_image_additional) pics.push(m.background_image_additional);
-  const vids = movies.results || [];
   const pp = ppIds(m), plats = (m.platforms || []).map(x => x.platform.name);
   const devs = m.developers || [], pubs = m.publishers || [];
   const tags = (m.tags || []).filter(t => t.language === "eng").slice(0, 8);
@@ -507,19 +528,17 @@ async function showMovie(id) {
   ${(m.metacritic_platforms || []).length > 1 ? `<div class="mcplats">${m.metacritic_platforms.map(x => `<a class="chip sm" href="${esc(x.url || "#")}" target="_blank" rel="noopener">${esc(x.platform?.name || "")} <b>${x.metascore}</b></a>`).join("")}</div>` : ""}</section>
 
   <section class="sec two">
-    <div><h2>Trailer</h2>${vids.length ? `<div class="trailer" id="trailer"><button class="play" data-vid="0" aria-label="Play trailer"><img src="${esc(vids[0].preview)}" alt=""><span>▶</span></button></div>
-      ${vids.length > 1 ? `<div class="vids">${vids.slice(0, 6).map((v, i) => `<button class="chip" data-vid="${i}">${esc((v.name || "Video " + (i + 1)).slice(0, 40))}</button>`).join("")}</div>` : ""}<p class="small"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.name + " trailer")}" target="_blank" rel="noopener">More trailers on YouTube</a></p>`
-      : `<div class="trailer" id="trailer">${m.clip?.clip ? `<video src="${esc(m.clip.clip)}" controls playsinline preload="none"></video>` : `<a class="ytsearch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.name + " " + year(m.released) + " official trailer")}" target="_blank" rel="noopener">${cover ? `<img src="${esc(IMG(cover, 1280))}" alt="">` : ""}<span>▶</span><b>Watch the trailer on YouTube</b></a>`}</div>`}</div>
+    <div><h2>Trailer</h2><div id="trailerBox">${trailerHTML(m, null, cover)}</div></div>
     <div class="watch"><h2>Where to buy</h2><div id="providers">${buyHTML(m, pp)}</div></div>
   </section>
 
   <div class="sec"><div class="adband" data-ad="movie"></div></div>
 
-  ${pics.length ? `<section class="sec"><h2>Screenshots</h2><div class="shots">${pics.map((s, i) => `<button class="shot" data-shot="${i}" aria-label="Open screenshot ${i + 1}"><img src="${esc(IMG(s, 640))}" alt="" loading="lazy"></button>`).join("")}</div></section>` : ""}
+  <section class="sec" id="shotsSec"><h2>Screenshots</h2><div class="shots">${skeletons(4).replace(/<div><div class="skel"><\/div><\/div>/g, '<div class="shot skel"></div>')}</div></section>
 
-  ${makersHTML(devs, pubs, team.results || [])}
+  <div id="makersBox">${makersHTML(devs, pubs, [])}</div>
 
-  <section class="sec" id="seriesSec"></section>
+  <section class="sec" id="seriesSec" hidden></section>
 
   <section class="sec" id="soundtrack"><h2>Soundtrack</h2><div id="stBox">${soundtrackShell(m)}</div></section>
 
@@ -534,11 +553,33 @@ async function showMovie(id) {
   $("#addList").onclick = () => isPro() ? openListModal(m.id) : openPro("Custom lists are part of LevelHoney Pro.");
   const om = $("#ovMore"); if (om) om.onclick = () => { $("#ovw").innerHTML = desc.split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join(""); };
   fillAds();
-  const tr = $("#trailer");
-  const playVid = i => { const v = vids[i]; if (!v) return; tr.innerHTML = `<video src="${esc(v.data?.max || v.data?.["480"] || "")}" poster="${esc(v.preview || "")}" controls autoplay playsinline></video>`; stopAudio(); };
-  if (vids.length) { tr.onclick = e => { const b = e.target.closest("[data-vid]"); if (b) playVid(+b.dataset.vid); }; $$(".vids [data-vid]", pg).forEach(b => b.onclick = () => playVid(+b.dataset.vid)); }
-  $$(".shot", pg).forEach(b => b.onclick = () => openLightbox(pics, +b.dataset.shot));
-  loadSoundtrack(m); renderDiaryBox(m); renderSeries(m); loadRecs(m, tags);
+  loadSoundtrack(m); renderDiaryBox(m);
+  const live = () => curMovie === m && $("#moviePage").contains($("#trailerBox"));
+  ex.movies.then(d => {
+    const vids = d.results || []; if (!live() || !vids.length) return;
+    const box = $("#trailerBox"); box.innerHTML = trailerHTML(m, vids, cover);
+    const playVid = i => { const v = vids[i]; if (!v) return; $("#trailer").innerHTML = `<video src="${esc(v.data?.max || v.data?.["480"] || "")}" poster="${esc(v.preview || "")}" controls autoplay playsinline></video>`; stopAudio(); };
+    box.onclick = e => { const b = e.target.closest("[data-vid]"); if (b) playVid(+b.dataset.vid); };
+  });
+  ex.shots.then(d => {
+    if (!live()) return;
+    const pics = (d.results || []).filter(s => !s.is_deleted).map(s => s.image);
+    if (!pics.length && m.background_image_additional) pics.push(m.background_image_additional);
+    const sec = $("#shotsSec"); if (!pics.length) { sec.hidden = true; return; }
+    $(".shots", sec).innerHTML = pics.map((s, i) => `<button class="shot" data-shot="${i}" aria-label="Open screenshot ${i + 1}"><img src="${esc(IMG(s, 640))}" alt="" loading="lazy"></button>`).join("");
+    $$(".shot", sec).forEach(b => b.onclick = () => openLightbox(pics, +b.dataset.shot));
+  });
+  ex.team.then(d => { if (live() && (d.results || []).length) $("#makersBox").innerHTML = makersHTML(devs, pubs, d.results); });
+  Promise.all([ex.series, ex.adds, ex.parents]).then(([se, ad, pa]) => {
+    if (!live()) return;
+    m._series = se.results || []; m._adds = ad.results || []; m._parents = pa.results || [];
+    renderSeries(m); loadRecs(m, tags);
+  });
+}
+function trailerHTML(m, vids, cover) {
+  if (vids && vids.length) return `<div class="trailer" id="trailer"><button class="play" data-vid="0" aria-label="Play trailer"><img src="${esc(vids[0].preview)}" alt=""><span>▶</span></button></div>
+      ${vids.length > 1 ? `<div class="vids">${vids.slice(0, 6).map((v, i) => `<button class="chip" data-vid="${i}">${esc((v.name || "Video " + (i + 1)).slice(0, 40))}</button>`).join("")}</div>` : ""}<p class="small"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.name + " trailer")}" target="_blank" rel="noopener">More trailers on YouTube</a></p>`;
+  return `<div class="trailer" id="trailer">${m.clip?.clip ? `<video src="${esc(m.clip.clip)}" controls playsinline preload="none"></video>` : `<a class="ytsearch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.name + " " + year(m.released) + " official trailer")}" target="_blank" rel="noopener">${cover ? `<img src="${esc(IMG(cover, 1280))}" alt="">` : ""}<span>▶</span><b>Watch the trailer on YouTube</b></a>`}</div>`;
 }
 
 /* trophies and score cards */
@@ -1402,15 +1443,19 @@ function route() {
 addEventListener("hashchange", route);
 
 /* ---------- start ---------- */
+const GENRE_LIST = [["action", "Action"], ["adventure", "Adventure"], ["arcade", "Arcade"], ["board-games", "Board Games"], ["card", "Card"], ["casual", "Casual"], ["educational", "Educational"], ["family", "Family"], ["fighting", "Fighting"], ["indie", "Indie"], ["massively-multiplayer", "Massively Multiplayer"], ["platformer", "Platformer"], ["puzzle", "Puzzle"], ["racing", "Racing"], ["role-playing-games-rpg", "RPG"], ["shooter", "Shooter"], ["simulation", "Simulation"], ["sports", "Sports"], ["strategy", "Strategy"]];
 let started = false;
 async function start() {
   applyPro(); revalidatePro(); fillAds();
   if (!cfg.RAWG_KEY) { openSettings(true); return; }
-  try { GENRES = (await rawg("/genres", { page_size: 40 })).results.sort((a, b) => a.name.localeCompare(b.name)); } catch (e) { if (e.status === 401 || e.status === 403) { openSettings(true); return; } }
-  $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${esc(g.slug)}">${esc(g.name)}</option>`).join("");
-  renderAdv();
-  loadHero(); spin(); loadMood(); loadGenreChips(); browse(true);
+  // RAWG's genre list rarely changes: show it right away, update counts when the real list arrives
+  if (!GENRES.length) GENRES = GENRE_LIST.map(([slug, name]) => ({ slug, name, games_count: 0 }));
+  const showGenres = () => { const v = $("#fGenre").value; $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${esc(g.slug)}">${esc(g.name)}</option>`).join(""); $("#fGenre").value = v; loadGenreChips(); renderAdv(); };
+  showGenres();
+  loadHero(); spin(); loadMood(); browse(true);
   if (!started) { started = true; route(); }
+  rawg("/genres", { page_size: 40 }).then(d => { GENRES = d.results.sort((a, b) => a.name.localeCompare(b.name)); showGenres(); })
+    .catch(e => { if (e.status === 401 || e.status === 403) openSettings(true); });
 }
 start();
 })();
