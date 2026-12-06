@@ -47,6 +47,7 @@ window.LEVELHONEY_CONFIG = {
 // LevelHoney has its OWN Firebase project, so its accounts are separate from the other sites.
 // Leave apiKey empty and the Sign in button stays hidden. Setup steps: README → "Sign in".
 window.HONEY_SITE = {
+  OWNERS: ["3b2be53a9e6e30ea2503122f492b3c54ef5cd0a1285cd491bd7096efbeb0d52f"],   // site owner: Pro on every device once signed in (SHA-256 of "google.com:<Google account ID>")
   GA_ID: "G-21NQ83E84C",                             // Google Analytics 4 measurement ID (G-XXXXXXXXXX); empty = off. Only loads after the visitor accepts.
   ID: "levelhoney",
   NAME: "LevelHoney",
