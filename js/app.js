@@ -11,7 +11,6 @@ const store = {
 const base = window.LEVELHONEY_CONFIG || {};
 const cfg = Object.assign({ RAWG_KEY: "", FLICKHONEY_URL: "https://flickhoney.com", BINGEHONEY_URL: "https://bingehoney.com", STORE_REGION: "en-us" }, base);
 const saved = store.get(SKEY, {});
-if (saved.RAWG_KEY) cfg.RAWG_KEY = saved.RAWG_KEY;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -176,7 +175,7 @@ function card(m, rmList) {
   return `<a class="card" href="#game/${id}" data-mid="${id}"><div class="poster">${p ? `<img src="${esc(IMG(p, 640))}" alt="" loading="lazy">` : `<div class="noimg">${esc(t)}</div>`}${scoreBadge(m)}${flag(st(String(id)).w)}<div class="votes">${btns}</div>${rmList ? `<button class="rm" data-rm="${id}" data-list="${rmList}" aria-label="Remove from list" title="Remove from list">✕</button>` : ""}</div><h3>${esc(t)}</h3><span class="yr">${esc(y)}${ppPills(ppIds(m), 4)}</span></a>`;
 }
 const skeletons = n => Array.from({ length: n }, () => `<div><div class="skel"></div></div>`).join("");
-const errBox = e => `<div class="empty">${e && (e.status === 401 || e.status === 403) ? "Your RAWG key was not accepted. Open Settings (⚙) and check it." : e && e.status === 429 ? "Too many requests to RAWG right now. Wait a minute and try again." : "Couldn't load games. Check your internet connection and try again."}</div>`;
+const errBox = e => `<div class="empty">${e && (e.status === 401 || e.status === 403) ? "Couldn't load right now. Please try again in a few minutes." : e && e.status === 429 ? "Too many requests to RAWG right now. Wait a minute and try again." : "Couldn't load games. Check your internet connection and try again."}</div>`;
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
@@ -196,7 +195,7 @@ async function loadHero() {
     const list = d.results.filter(m => m.background_image).slice(0, 8);
     list.forEach(remember);
     rail.innerHTML = list.map((m, i) => `<a class="slide" href="#game/${m.id}"><img src="${esc(IMG(m.background_image, 1280))}" alt="" ${i ? 'loading="lazy"' : ""}><div class="in solo"><div><div class="rank">#${i + 1} trending now</div><h1>${esc(m.name)}</h1><div class="facts">${[year(m.released), m.metacritic ? "Metascore " + m.metacritic : m.rating ? "★ " + m.rating.toFixed(1) : "", (m.genres || []).slice(0, 2).map(g => g.name).join(", ")].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</div>${ppPills(ppIds(m), 8)}${(m.short_screenshots || []).length > 1 ? `<div class="hshots">${m.short_screenshots.slice(1, 4).map(s => `<img src="${esc(IMG(s.image, 420))}" alt="" loading="lazy">`).join("")}</div>` : ""}</div></div></a>`).join("");
-  } catch (e) { rail.innerHTML = `<div class="slide"><div class="in solo"><div><h1>LevelHoney</h1><p>${e.status === 401 || e.status === 403 ? "Add your RAWG key in Settings to load games." : "Couldn't load trending games."}</p></div></div></div>`; }
+  } catch (e) { rail.innerHTML = `<div class="slide"><div class="in solo"><div><h1>LevelHoney</h1><p>${e.status === 401 || e.status === 403 ? "Couldn't load games right now. Please try again in a few minutes." : "Couldn't load trending games."}</p></div></div></div>`; }
   const step = d => { const w = rail.clientWidth, i = Math.round(rail.scrollLeft / w), n = rail.children.length; rail.scrollTo({ left: ((i + d + n) % n) * w, behavior: "smooth" }); };
   $("#heroPrev").onclick = () => step(-1);
   $("#heroNext").onclick = () => step(1);
@@ -920,7 +919,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) closeModals();
   if (e.target.closest("#personBox .card")) closeModals();
 });
-function closeModals() { $$(".modal").forEach(m => { if (m.id !== "settingsModal" || cfg.RAWG_KEY) m.hidden = true; }); }
+function closeModals() { $$(".modal").forEach(m => { m.hidden = true; }); }
 
 /* ---------- screenshots lightbox ---------- */
 let lbList = [], lbI = 0;
@@ -1418,23 +1417,12 @@ function renderProSettings() {
 })();
 
 /* ---------- settings ---------- */
-function saveSettings() { store.set(SKEY, { RAWG_KEY: cfg.RAWG_KEY === base.RAWG_KEY ? "" : cfg.RAWG_KEY }); }
-function openSettings(first) {
-  $("#sRawg").value = cfg.RAWG_KEY;
-  $("#setIntro").textContent = first ? "Welcome! LevelHoney needs a free RAWG key to load games. Paste it below once; it is saved in this browser." : "Your key is saved in this browser only.";
-  $(".x", $("#settingsModal")).hidden = !!first;
-  $("#setErr").hidden = true; $("#settingsModal").hidden = false; $("#sRawg").focus();
+function openSettings() {
+  $("#setErr").hidden = true; $("#settingsModal").hidden = false;
   renderProSettings();
 }
 $("#openSettings").onclick = () => openSettings(false);
-$("#settingsForm").onsubmit = async e => {
-  e.preventDefault();
-  const old = cfg.RAWG_KEY;
-  cfg.RAWG_KEY = $("#sRawg").value.trim();
-  try { cache.clear(); await rawg("/genres"); }
-  catch (err) { $("#setErr").textContent = err.status === 401 || err.status === 403 ? "RAWG didn't accept that key. Copy it again from rawg.io/apidocs." : "Couldn't reach RAWG. Check your connection."; $("#setErr").hidden = false; cfg.RAWG_KEY = old; return; }
-  saveSettings(); $("#settingsModal").hidden = true; toast("Settings saved"); start();
-};
+$("#settingsForm").onsubmit = e => { e.preventDefault(); $("#settingsModal").hidden = true; };
 
 /* ---------- routing ---------- */
 let homeScroll = 0, pendingScroll = null;
@@ -1467,7 +1455,6 @@ const GENRE_LIST = [["action", "Action"], ["adventure", "Adventure"], ["arcade",
 let started = false;
 async function start() {
   applyPro(); revalidatePro(); fillAds();
-  if (!cfg.RAWG_KEY) { openSettings(true); return; }
   // RAWG's genre list rarely changes: show it right away, update counts when the real list arrives
   if (!GENRES.length) GENRES = GENRE_LIST.map(([slug, name]) => ({ slug, name, games_count: 0 }));
   const showGenres = () => { const v = $("#fGenre").value; $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${esc(g.slug)}">${esc(g.name)}</option>`).join(""); $("#fGenre").value = v; loadGenreChips(); renderAdv(); };
@@ -1475,7 +1462,7 @@ async function start() {
   loadHero(); spin(); loadMood(); browse(true);
   if (!started) { started = true; route(); }
   rawg("/genres", { page_size: 40 }).then(d => { GENRES = d.results.sort((a, b) => a.name.localeCompare(b.name)); showGenres(); })
-    .catch(e => { if (e.status === 401 || e.status === 403) openSettings(true); });
+    .catch(e => console.warn("RAWG", e));
 }
 start();
 })();
