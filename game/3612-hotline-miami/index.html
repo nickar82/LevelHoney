@@ -21,6 +21,7 @@
 <meta name="twitter:image" content="https://media.rawg.io/media/games/9fa/9fa63622543e5d4f6d99aa9d73b043de.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Hotline Miami","description":"Several chapters of top-down shooter action, Hotline Miami is a violent game, where the player takes control of the unnamed man, that receives orders to clear out stages from bandits and mobsters, using every weapon he can get. Over the course of the game, the player will be able to collect the…","image":"https://media.rawg.io/media/games/9fa/9fa63622543e5d4f6d99aa9d73b043de.jpg","datePublished":"2012-10-22","genre":["Action","Shooter","Arcade","Indie"],"gamePlatform":["Linux","Nintendo Switch","Xbox One","PlayStation 4","PS Vita","PC"],"author":[{"@type":"Organization","name":"Devolver Digital"},{"@type":"Organization","name":"Dennaton Games"}],"publisher":[{"@type":"Organization","name":"Devolver Digital"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.38,"bestRating":5,"worstRating":0,"ratingCount":2670}}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://media.rawg.io">
@@ -29,7 +30,7 @@
 <meta property="og:title" content="LevelHoney">
 <meta property="og:description" content="Every video game: ratings, trailers, screenshots and where to buy.">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#game/3612");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -75,6 +76,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -101,6 +111,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -172,8 +183,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>

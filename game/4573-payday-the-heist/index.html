@@ -21,6 +21,7 @@
 <meta name="twitter:image" content="https://media.rawg.io/media/games/546/546cf59a24b0ae308e311a07611ca22f.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"PAYDAY The Heist","description":"PAYDAY The Heist is a dynamic co-op shooter that allows players to assume the role of a bank robber and to try on the criminal life from the first-person view. This game is the first part of the PAYDAY series and the beginning of the story of four outlaws – Dallas, Hoxton, Chains and Wolf. The…","image":"https://media.rawg.io/media/games/546/546cf59a24b0ae308e311a07611ca22f.jpg","datePublished":"2011-10-18","genre":["Action","Shooter"],"gamePlatform":["PC","PlayStation 3"],"author":[{"@type":"Organization","name":"OVERKILL Software"},{"@type":"Organization","name":"Daybreak Games Company"}],"publisher":[{"@type":"Organization","name":"Sony Interactive Entertainment"},{"@type":"Organization","name":"Daybreak Game Company"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":3.35,"bestRating":5,"worstRating":0,"ratingCount":782}}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://media.rawg.io">
@@ -29,7 +30,7 @@
 <meta property="og:title" content="LevelHoney">
 <meta property="og:description" content="Every video game: ratings, trailers, screenshots and where to buy.">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#game/4573");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -75,6 +76,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -101,6 +111,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -172,8 +183,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>

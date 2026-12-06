@@ -21,6 +21,7 @@
 <meta name="twitter:image" content="https://media.rawg.io/media/games/363/36306deef81e7955a5d0f5c3b43fccee.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"The Playroom","description":"The Playroom is a collection of augmented reality games, requiring camera and VR gear to run. It consists of seven mini-games for up to five players: Mini Robots (a hub), Monster Escape, Cat & Mouse, Ghost House, Wanted!, Robot Rescue, and Toy Wars. In all these games players take control of tiny…","image":"https://media.rawg.io/media/games/363/36306deef81e7955a5d0f5c3b43fccee.jpg","datePublished":"2013-11-15","genre":["Arcade"],"gamePlatform":["PlayStation 4"],"author":[{"@type":"Organization","name":"SCE Japan Studio"},{"@type":"Organization","name":"Sony Interactive Entertainment America"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":2.27,"bestRating":5,"worstRating":0,"ratingCount":778}}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://media.rawg.io">
@@ -29,7 +30,7 @@
 <meta property="og:title" content="LevelHoney">
 <meta property="og:description" content="Every video game: ratings, trailers, screenshots and where to buy.">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#game/5687");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -75,6 +76,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -101,6 +111,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -172,8 +183,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>

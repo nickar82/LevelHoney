@@ -21,6 +21,7 @@
 <meta name="twitter:image" content="https://media.rawg.io/media/screenshots/56c/56c7dddfa3b1f48e951cd364a3daa464.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Tyl3R5","description":"这是一个发生在四天内的日常生活的故事。每个章节由四天构成。 你需要扮演一个没有名字的角色。你必须严格按照你的计划表生活，过好每一天。你应该关注当下，拒绝对过去、未来进行任何思考。你的每个过去、每个记忆都没有任何意义。 /注/：游戏正在开发中（目前暂时停止），试玩demo只包含第一个章节，流程大约有30分钟，规划大概三个章节。 游戏内容包含： 一个略显神秘的奇怪故事比较令人不安的氛围一些可能会令人感到不适的图像和音效微解谜，部分谜题会以时间与记忆展开微Furry元素 控制： W/S/A/D控制上下左右行走Space调查物品，进门Tab打开道具栏 下方第二个链接为蓝奏云下载地址，内容与第一个相同。","image":"https://media.rawg.io/media/screenshots/56c/56c7dddfa3b1f48e951cd364a3daa464.jpg","datePublished":"2021-08-05","gamePlatform":["PC"],"author":[{"@type":"Organization","name":"1537639"}]}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://media.rawg.io">
@@ -29,7 +30,7 @@
 <meta property="og:title" content="LevelHoney">
 <meta property="og:description" content="Every video game: ratings, trailers, screenshots and where to buy.">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#game/645123");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -75,6 +76,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -101,6 +111,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -172,8 +183,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>

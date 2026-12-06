@@ -21,6 +21,7 @@
 <meta name="twitter:image" content="https://media.rawg.io/media/games/3a8/3a82d7f5c90ab082fe475e28d58bee8b.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Quake","description":"###The roots One of the classic representatives of the first-person shooter genre. Designed and released in 1996 by the authors of the groundbreaking game Doom - iD Software. This is the first game to start the still ongoing series. Unlike its famous predecessor, the game uses an engine capable of…","image":"https://media.rawg.io/media/games/3a8/3a82d7f5c90ab082fe475e28d58bee8b.jpg","datePublished":"1996-06-22","genre":["Action","Shooter"],"gamePlatform":["Xbox One","macOS","Linux","Classic Macintosh","Xbox","Nintendo Switch","PlayStation 4","Nintendo 64","SEGA Saturn","Commodore / Amiga","PC","Xbox Series S/X","PlayStation 5"],"author":[{"@type":"Organization","name":"id Software"},{"@type":"Organization","name":"Midway Games"},{"@type":"Organization","name":"Lion Entertainment"},{"@type":"Organization","name":"Tectoy"},{"@type":"Organization","name":"Lobotomy Software"},{"@type":"Organization","name":"clickBOOM Entertainment"}],"publisher":[{"@type":"Organization","name":"SEGA"},{"@type":"Organization","name":"id Software"},{"@type":"Organization","name":"GT Interactive Software"},{"@type":"Organization","name":"GT Interactive"},{"@type":"Organization","name":"Midway"},{"@type":"Organization","name":"MacSoft"},{"@type":"Organization","name":"Tec Toy"},{"@type":"Organization","name":"Midway Home Entertainment"},{"@type":"Organization","name":"GT Interactive Software Europe"},{"@type":"Organization","name":"PXL Computers"},{"@type":"Organization","name":"MacSoft Games"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.25,"bestRating":5,"worstRating":0,"ratingCount":494}}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://media.rawg.io">
@@ -29,7 +30,7 @@
 <meta property="og:title" content="LevelHoney">
 <meta property="og:description" content="Every video game: ratings, trailers, screenshots and where to buy.">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#game/54491");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -75,6 +76,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -101,6 +111,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -172,8 +183,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>

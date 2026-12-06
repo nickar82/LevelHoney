@@ -21,6 +21,7 @@
 <meta name="twitter:image" content="https://media.rawg.io/media/screenshots/27f/27f3511444bfd08f177b7c2e74c68a69.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"少女三国志","description":"三国英魂，少女重生在《少女三国志》中，你将见到熟悉而又陌生的三国人物。她们拥有曾经的记忆、信念与荣耀，却在星魂大陆开启了一段全新的命运。曾经驰骋沙场的武将，如今将掌握新的力量；曾经运筹天下的谋士，将面对更加未知的棋局；曾经敌对的阵营，也将在共同危机面前暂时联手。为了回到原本的世界，她们必须组成“英魂军”，携手对抗席卷大陆的魔魇灾厄。但过去的恩怨真的能够放下吗？友情、信念、野心与宿命，将在这片异世界重新交织。魔魇降临，世界濒临毁灭千年前，一场改变世界规则的“逆乱之劫”降临。星魂大陆的力量法则发生扭曲。原本所有生命都能够与魔魇抗衡，但如今，魔魇拥有无法突破的“阳煞护甲”。只有特殊的“阴之力”才能…","image":"https://media.rawg.io/media/screenshots/27f/27f3511444bfd08f177b7c2e74c68a69.jpg","datePublished":"2026-11-26","genre":["Adventure","RPG","Strategy","Casual"],"gamePlatform":["PC"],"author":[{"@type":"Organization","name":"少女三国志"}],"publisher":[{"@type":"Organization","name":"少女三国志"}]}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://media.rawg.io">
@@ -29,7 +30,7 @@
 <meta property="og:title" content="LevelHoney">
 <meta property="og:description" content="Every video game: ratings, trailers, screenshots and where to buy.">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#game/1021065");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -75,6 +76,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -101,6 +111,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -172,8 +183,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>
