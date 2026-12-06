@@ -28,25 +28,13 @@ limits; check their current terms and plans before the site gets big or when ads
   more like this, and details + PC system requirements at the bottom.
 - Lists: **To play / Playing / Finished / Abandoned**, Liked, Disliked.
 
-## Pro ($1.99/month, $19.90/year, $39.99 lifetime) with Lemon Squeezy
-No ads, custom + shareable lists, diary with your rating, **hours played**, **completion %**, platform played on,
-replays and notes, stats, LevelHoney Wrapped image, **my platforms** (highlight + filter), advanced filters
-(store, game mode, length, genres, hide finished), smart spin, **follow developers & publishers**, **franchise
-tracker**, CSV import/export, themes, theme music with mute.
-
-LevelHoney Pro is its **own product**, separate from Flickhoney Pro and BingeHoney Pro.
-1. In Lemon Squeezy, new product "LevelHoney Pro", type Subscription, variants Monthly $1.99 and Yearly $19.90,
-   **License keys** on (activation limit e.g. 5).
-2. Lifetime: product "LevelHoney Pro Lifetime", Single payment, $39.99, license keys on, no expiry.
-3. In `js/config.js` put the three checkout links in `PRO.MONTHLY_URL`, `PRO.YEARLY_URL`, `PRO.LIFETIME_URL`,
-   your store ID in `PRO.STORE_ID`, and **both LevelHoney product IDs** in `PRO.PRODUCT_IDS`.
-   That stops Flickhoney and BingeHoney keys from working here.
-
-If activating a key shows "Couldn't reach the license server", deploy `worker/license-proxy.js` on Cloudflare
-(free; it already allows the LevelHoney, BingeHoney and Flickhoney domains) and set `PRO.LICENSE_API` to its URL.
-
-**Owner mode** (Pro on your own browser, no key): open the site, press F12 → Console, and run
-`localStorage.setItem("levelhoney.pro.v1", JSON.stringify({key:"OWNER",ok:true,owner:true,plan:"Owner",checked:Date.now()})); location.reload();`
+## Pro ($1.99/month, $19.90/year, $39.99 lifetime) with Polar
+Payments, EU VAT and license keys are handled by Polar (polar.sh/dashboard/nickar82).
+Each site has its own "<Site> Pro key" benefit (license keys, max 5 devices) and three products
+(Monthly, Yearly, Lifetime) with checkout links. `PRO` in `js/config.js` holds the three checkout
+links, the Polar organization ID and this site's benefit ID. Keys are checked in the browser with
+Polar's public customer-portal API, so no server or secret is needed. After paying, buyers come back
+to `/?pro=thanks` and paste the key from their receipt email.
 
 ## Import
 Any CSV with a `Title` or `Name` column works (HowLongToBeat, Backloggd, Grouvee, LevelHoney's own export).

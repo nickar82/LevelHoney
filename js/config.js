@@ -27,19 +27,18 @@ window.LEVELHONEY_CONFIG = {
     }
   },
 
-  // ---- LevelHoney Pro (Lemon Squeezy) ----
+  // ---- LevelHoney Pro (Polar, polar.sh/dashboard/nickar82) ----
   PRO: {
     PRICE_MONTHLY: "$1.99",
     PRICE_YEARLY: "$19.90",          // 10 x 1.99 = 2 months free
     PRICE_LIFETIME: "$39.99",        // one payment, Pro forever (set "" to hide this plan)
-    MONTHLY_URL: "",                 // Lemon Squeezy checkout link for the monthly plan
-    YEARLY_URL: "",                  // Lemon Squeezy checkout link for the yearly plan
-    LIFETIME_URL: "",                // Lemon Squeezy checkout link for the lifetime (single payment) product
-    STORE_ID: "",                    // your Lemon Squeezy store ID (number), stops keys from other stores
-    PRODUCT_IDS: [],                 // the LevelHoney Pro product IDs, e.g. [111111, 222222]
+    MONTHLY_URL: "https://buy.polar.sh/polar_cl_LXxZCvJF4xvRqpWG209AXO6JLe8Rx1FqRax0r0LBmRJ",   // Polar checkout link, monthly plan
+    YEARLY_URL: "https://buy.polar.sh/polar_cl_8PCXkArYhl0btBMZrpAt37jy0CpurGlxqFb1L3XoV4E",    // Polar checkout link, yearly plan
+    LIFETIME_URL: "https://buy.polar.sh/polar_cl_TToghYUxMtlPz7J4zmz15i1zj4Bp8zj3XIayZ2EDIxE",  // Polar checkout link, lifetime (one payment)
     // Where license keys are checked. Leave as is; if browsers block it,
     // deploy worker/license-proxy.js on Cloudflare and put its URL here.
-    LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses"
+    POLAR_ORG: "9bf6cf5f-1a7b-48a4-8483-a93c405ffc34",   // Polar organization ID
+    POLAR_BENEFIT: "fb87c565-6636-4a60-b889-363351df7bf4"   // this site's "LevelHoney Pro key" benefit
   }
 };
 
