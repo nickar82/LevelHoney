@@ -53,10 +53,10 @@ window.HONEY_SITE = {
   LIC_KEY: "levelhoney.pro.v1",          // and Pro
   AUTH: {
     FIREBASE: {                      // Firebase console → Project settings → Your apps → Web app → config
-      apiKey: "",
-      authDomain: "",               // e.g. "levelhoney-app.firebaseapp.com"
-      projectId: "",
-      appId: ""
+      apiKey: "AIzaSyBG77B8v4zUnmUjJYxsygozwB2ZV02jKpI",
+      authDomain: "levelhoney.firebaseapp.com",
+      projectId: "levelhoney",
+      appId: "1:181020587571:web:ef9e7656ea57001c1a9546"
     },
     PROVIDERS: ["google"]           // add "facebook", "microsoft", "apple", "github", "twitter" once switched on in Firebase
   }
