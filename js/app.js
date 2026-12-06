@@ -283,6 +283,12 @@ function filters() {
   return { q: $("#q").value.trim(), g: $("#fGenre").value, d: fDecade.value, y: fYear.value, r: $("#fRating").value, s: $("#fSort").value, pl: $("#fPlatform").value };
 }
 let bAgain = false;
+let bEntity = null; // a creator / studio / publisher picked from the search results
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ent]");
+  if (b) { e.preventDefault(); bEntity = { type: b.dataset.ent, id: b.dataset.eid, name: b.dataset.ename }; browse(true); $("#browse").scrollIntoView({ behavior: "smooth" }); return; }
+  if (e.target.closest("#entBack")) { bEntity = null; browse(true); }
+});
 async function browse(reset) {
   if (bBusy) { if (reset) bAgain = true; return; }
   bBusy = true;
@@ -293,7 +299,8 @@ async function browse(reset) {
     if (f.y) p.dates = `${f.y}-01-01,${f.y}-12-31`;
     else if (f.d) p.dates = `${f.d}-01-01,${+f.d + 9}-12-31`;
     if (f.r) p.metacritic = `${f.r},100`;
-    if (f.q) { p.search = f.q; p.search_precise = true; if (f.s !== "-added") p.ordering = f.s; }
+    if (f.q && bEntity) { p[bEntity.type] = bEntity.id; p.ordering = f.s === "-added" ? "-added" : f.s; }
+    else if (f.q) { p.search = f.q; p.search_precise = true; if (f.s !== "-added") p.ordering = f.s; }
     else {
       p.ordering = f.s;
       if (f.s === "-metacritic" && !f.r) p.metacritic = "1,100";
@@ -301,12 +308,33 @@ async function browse(reset) {
       if (f.s === "-released" && p.dates && p.dates.slice(11) > todayStr()) p.dates = p.dates.slice(0, 11) + todayStr();
     }
     applyAdv(p, f);
+    // a creator (Hideo Kojima), studio (Rockstar North) or publisher (Nintendo) also finds their games
+    const lookups = f.q && !bEntity && bPage === 1 ? Promise.all(["creators", "developers", "publishers"].map(t => rawg("/" + t, { search: f.q, page_size: 6 }).then(r => (r.results || []).map(x => ({ ...x, type: t }))).catch(() => []))) : null;
     const d = await rawg("/games", p);
-    const list = advClient(d.results);
+    let works = [], ent = null;
+    if (lookups) {
+      const norm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(), qn = norm(f.q);
+      const all = (await lookups).flat().filter(x => x.games_count > 2 && (norm(x.name) === qn || (qn.length > 3 && norm(x.name).includes(qn)) || (qn.includes(" ") && qn.split(" ").every(w => norm(x.name).includes(w)))));
+      all.sort((a, b) => (norm(b.name) === qn) - (norm(a.name) === qn) || b.games_count - a.games_count);
+      const LBL = { creators: "Game creator", developers: "Studio", publishers: "Publisher" };
+      $("#searchPeople").innerHTML = all.length ? `<div class="cast speople">${all.slice(0, 8).map(x => `<button class="person" data-ent="${x.type}" data-eid="${x.id}" data-ename="${esc(x.name)}"><div class="ph">${x.image || x.image_background ? `<img src="${esc(x.image || x.image_background)}" alt="" loading="lazy">` : `<span class="initial">${esc((x.name || "?")[0])}</span>`}</div><div class="t"><b>${esc(x.name)}</b><small>${LBL[x.type]} · ${fmtNum(x.games_count)} games</small></div></button>`).join("")}</div>` : "";
+      ent = all[0] || null;
+      if (ent) {
+        const q2 = { ...p, page: 1, page_size: 18, ordering: "-added", [ent.type]: ent.id }; delete q2.search; delete q2.search_precise;
+        works = (await rawg("/games", q2).catch(() => ({ results: [] }))).results || [];
+      }
+    } else if (!f.q) $("#searchPeople").innerHTML = "";
+    const ids = new Set(works.map(m => m.id));
+    const list = advClient([...works, ...d.results.filter(m => !ids.has(m.id))]);
     const gn = f.g ? gName(f.g) + " " : "", when = f.y || (f.d ? f.d + "s" : ""), pn = f.pl ? " on " + PP[f.pl][1] : "";
-    if (f.q) {
-      $("#browseTitle").textContent = "Search results";
-      $("#count").innerHTML = `<span>${fmtNum(d.count)}</span> results for “${esc(f.q)}”${list.length < d.results.length ? " (filters applied)" : ""}`;
+    if (f.q && bEntity) {
+      $("#browseTitle").textContent = bEntity.name;
+      $("#count").innerHTML = `<span>${fmtNum(d.count)}</span> games by ${esc(bEntity.name)} · <button class="linkbtn" id="entBack">back to results for “${esc(f.q)}”</button>`;
+    } else if (f.q) {
+      $("#browseTitle").textContent = ent ? ent.name : "Search results";
+      $("#count").innerHTML = ent
+        ? `Top games by ${esc(ent.name)} (<button class="linkbtn" data-ent="${ent.type}" data-eid="${ent.id}" data-ename="${esc(ent.name)}">see all ${fmtNum(ent.games_count)}</button>) · plus <span>${fmtNum(d.count)}</span> games matching “${esc(f.q)}”`
+        : `<span>${fmtNum(d.count)}</span> results for “${esc(f.q)}”${list.length < d.results.length ? " (filters applied)" : ""}`;
     } else {
       $("#browseTitle").textContent = `${gn}${gn ? "games" : "All games"}${pn}${when ? " · " + when : ""}`;
       $("#count").innerHTML = `<span>${fmtNum(d.count)}</span> games found`;
@@ -325,6 +353,7 @@ $("#loadMore").onclick = () => { bPage++; browse(false); };
 let qT;
 let qScrolled = false;
 $("#q").oninput = () => {
+  bEntity = null;
   clearTimeout(qT);
   if (!qScrolled && $("#q").value.trim()) {
     qScrolled = true;
