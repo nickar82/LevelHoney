@@ -231,6 +231,7 @@ function spinReel(box) {
   })();
 }
 async function spin() {
+  window.honeyTrack?.("spin");
   const box = $("#spin"), src = isPro() ? spinSrc : "pop", lk = isPro() ? "" : " (Pro)";
   const reel = spinReel(box);
   const sel = `<label class="spinsrc">Pick from <select id="spinSrc"><option value="pop" ${src === "pop" ? "selected" : ""}>Popular games</option><option value="to" ${src === "to" ? "selected" : ""}>My To-play list${lk}</option><option value="mine" ${src === "mine" ? "selected" : ""}>Games on my platforms${lk}</option><option value="short" ${src === "short" ? "selected" : ""}>Short games, under 10 hours${lk}</option></select></label>`;
@@ -1085,7 +1086,7 @@ function renderProModal(reason) {
   const pc = $("#proCheck"); if (pc) pc.onclick = async () => { pc.textContent = "Checking…"; await revalidatePro(true); renderProModal(); toast(isPro() ? "Subscription is active" : "Subscription not active"); };
   const pr = $("#proRemove"); if (pr) pr.onclick = () => { if (pr.dataset.sure) removePro(); else { pr.dataset.sure = 1; pr.textContent = "Click again to remove"; } };
 }
-function openPro(reason) { renderProModal(typeof reason === "string" ? reason : ""); $("#proModal").hidden = false; }
+function openPro(reason) { window.honeyTrack?.("pro_open"); renderProModal(typeof reason === "string" ? reason : ""); $("#proModal").hidden = false; }
 document.addEventListener("click", e => { if (e.target.closest("[data-open-pro]")) { e.preventDefault(); openPro(); } });
 
 /* ==========================================================
@@ -1547,7 +1548,7 @@ function openOwn(id, plats) {
     const pick = k => $$(`#ownBox [data-ok="${k}"][aria-pressed="true"]`).map(c => c.dataset.v);
     const own = { p: pick("p"), s: pick("s"), n: $("#ownNote").value.trim(), at: Date.now() };
     if (!own.n) delete own.n;
-    setState(id, { own }); syncOwn(String(id)); m.hidden = true;
+    setState(id, { own }); syncOwn(String(id)); m.hidden = true; window.honeyTrack?.("own_saved", { where: ownLabel(own).slice(0, 90) });
     toast(own.p.length || own.s.length ? "Owned on " + ownLabel(own) : "Marked as owned");
   };
   const d = $("#ownDel"); if (d) d.onclick = () => { setState(id, { own: undefined }); syncOwn(String(id)); m.hidden = true; toast("Removed from your collection"); };
