@@ -59,5 +59,15 @@ window.HONEY_SITE = {
       appId: "1:181020587571:web:ef9e7656ea57001c1a9546"
     },
     PROVIDERS: ["google"]           // add "facebook", "microsoft", "apple", "github", "twitter" once switched on in Firebase
+  },
+  // Weekly newsletter (Brevo) for signed-in people who tick the box in their account window.
+  // FORM_URL: Brevo → Contacts → Forms → this site's form → Share → the form's action URL (…sibforms.com/serve/…)
+  // LIST_ID: the number of this site's Brevo list. Sending runs from .github/workflows/newsletter.yml (needs the BREVO_KEY secret).
+  NEWS: {
+    FORM_URL: "",
+    LIST_ID: 0,
+    SENDER_EMAIL: "news@levelhoney.com",
+    SENDER_NAME: "LevelHoney",
+    LABEL: "Email me the weekly LevelHoney newsletter"
   }
 };
