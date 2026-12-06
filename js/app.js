@@ -132,7 +132,7 @@ function setState(id, patch) {
   const info = MOV.get(id) || {};
   const cur = Object.assign({ id }, db.games[id] || {}, info, patch, { at: Date.now() });
   if (cur.my && !Object.values(cur.my).some(v => v !== undefined && v !== "" && v !== 0)) delete cur.my;
-  if (!cur.v && !cur.w && !cur.my && !inLists(id)) delete db.games[id]; else db.games[id] = cur;
+  if (!cur.v && !cur.w && !cur.own && !cur.my && !inLists(id)) delete db.games[id]; else db.games[id] = cur;
   store.set(DBKEY, db);
   syncButtons(id); counts();
   if (!$("#home").hidden) renderList();
@@ -172,7 +172,7 @@ function card(m, rmList) {
   remember(m);
   const id = m.id, t = nm(m), p = m.background_image !== undefined ? m.background_image : m.p, y = year(m.released) || m.y || (m.tba ? "TBA" : "");
   const btns = ["up", "down", "to", "on", "seen"].map(a => `<button class="vb ${a}" data-act="${a}" data-id="${id}" aria-pressed="${pressed(String(id), a)}" aria-label="${LABEL[a]}" title="${LABEL[a]}">${ICON[a]}</button>`).join("");
-  return `<a class="card" href="#game/${id}" data-mid="${id}"><div class="poster">${p ? `<img src="${esc(IMG(p, 640))}" alt="" loading="lazy">` : `<div class="noimg">${esc(t)}</div>`}${scoreBadge(m)}${flag(st(String(id)).w)}<div class="votes">${btns}</div>${rmList ? `<button class="rm" data-rm="${id}" data-list="${rmList}" aria-label="Remove from list" title="Remove from list">✕</button>` : ""}</div><h3>${esc(t)}</h3><span class="yr">${esc(y)}${ppPills(ppIds(m), 4)}</span></a>`;
+  return `<a class="card" href="#game/${id}" data-mid="${id}"><div class="poster">${p ? `<img src="${esc(IMG(p, 640))}" alt="" loading="lazy">` : `<div class="noimg">${esc(t)}</div>`}${scoreBadge(m)}${flag(st(String(id)).w)}${ownOf(id) ? `<span class="ownf" title="${esc(ownLabel(ownOf(id)))}">${ICON.own}</span>` : ""}<div class="votes">${btns}</div>${rmList ? `<button class="rm" data-rm="${id}" data-list="${rmList}" aria-label="Remove from list" title="Remove from list">✕</button>` : ""}</div><h3>${esc(t)}</h3><span class="yr">${esc(y)}${ppPills(ppIds(m), 4)}</span></a>`;
 }
 const skeletons = n => Array.from({ length: n }, () => `<div><div class="skel"></div></div>`).join("");
 const errBox = e => `<div class="empty">${e && (e.status === 401 || e.status === 403) ? "Couldn't load right now. Please try again in a few minutes." : e && e.status === 429 ? "Too many requests to RAWG right now. Wait a minute and try again." : "Couldn't load games. Check your internet connection and try again."}</div>`;
@@ -389,11 +389,11 @@ $("#searchForm").onsubmit = e => { e.preventDefault(); clearTimeout(qT); go("bro
 
 /* ---------- my lists ---------- */
 let tab = "to", onlyMine = false;
-const BASE_TABS = [["to", "To play"], ["on", "Playing"], ["seen", "Finished"], ["drop", "Abandoned"], ["up", "Liked"], ["down", "Disliked"]];
+const BASE_TABS = [["to", "To play"], ["on", "Playing"], ["seen", "Finished"], ["drop", "Abandoned"], ["up", "Liked"], ["down", "Disliked"], ["own", "Owned"]];
 const SPECIAL = { diary: ["Diary", "cal", () => diaryHTML()], people: ["Following", "user", () => peopleHTML()], cols: ["Franchises", "stack", () => colsHTML()], stats: ["My stats", "stats", () => statsHTML()], wrapped: ["Wrapped", "gift", () => wrappedHTML()] };
 function renderTabs() {
   const all = Object.values(db.games);
-  const n = { to: 0, on: 0, seen: 0, drop: 0, up: all.filter(m => m.v === 1).length, down: all.filter(m => m.v === -1).length };
+  const n = { to: 0, on: 0, seen: 0, drop: 0, up: all.filter(m => m.v === 1).length, down: all.filter(m => m.v === -1).length, own: all.filter(m => m.own).length };
   all.forEach(m => { if (m.w in n) n[m.w]++; });
   const lock = isPro() ? "" : `<span class="protag">${ICON.lock}PRO</span>`;
   $("#tabs").innerHTML = BASE_TABS.map(([k, l]) => `<button class="chip" data-tab="${k}" aria-pressed="${tab === k}">${ICON[k]}${l} <b>${n[k]}</b></button>`).join("")
@@ -404,12 +404,13 @@ function renderTabs() {
 $("#tabs").onclick = e => {
   if (e.target.closest("[data-newlist]")) { if (!isPro()) return openPro("Custom lists are part of LevelHoney Pro."); return openListModal(null); }
   const b = e.target.closest("[data-tab]"); if (!b) return;
+  if (b.dataset.tab === "own" && !isPro()) return openPro("Your owned collection is part of LevelHoney Pro.");
   if (SPECIAL[b.dataset.tab] && !isPro()) return openPro(`${SPECIAL[b.dataset.tab][0]} is part of LevelHoney Pro.`);
   tab = b.dataset.tab; onlyMine = false; renderList();
 };
 function renderList() {
   if (tab.startsWith("L:") && !db.lists[tab.slice(2)]) tab = "to";
-  if ((SPECIAL[tab] || tab.startsWith("L:")) && !isPro()) tab = "to";
+  if ((SPECIAL[tab] || tab.startsWith("L:") || tab === "own") && !isPro()) tab = "to";
   renderTabs(); counts();
   const grid = $("#listGrid"), sb = $("#statsBox"), tools = $("#listTools");
   tools.innerHTML = ""; sb.hidden = !SPECIAL[tab]; grid.hidden = !!SPECIAL[tab];
@@ -425,9 +426,9 @@ function renderList() {
     $("#delList").onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { const ids = L.ids; delete db.lists[rm]; ids.forEach(id => setState(id, {})); store.set(DBKEY, db); tab = "to"; renderList(); toast("List deleted"); } else { b.dataset.sure = 1; b.textContent = "Click again to delete"; } };
   } else {
     name = BASE_TABS.find(t => t[0] === tab)[1];
-    all = Object.values(db.games).filter(m => tab === "up" ? m.v === 1 : tab === "down" ? m.v === -1 : m.w === tab).sort((a, b) => b.at - a.at);
+    all = Object.values(db.games).filter(m => tab === "own" ? !!m.own : tab === "up" ? m.v === 1 : tab === "down" ? m.v === -1 : m.w === tab).sort((a, b) => b.at - a.at);
     if (onlyMine && isPro()) all = all.filter(m => (m.pp || []).some(p => myPlatforms().includes(p)));
-    empty = onlyMine ? "None of these games are on your platforms." : { to: "Nothing to play yet. Press the bookmark on any game to add it here.", on: "You're not playing anything yet. Press the controller button on a game.", seen: "No finished games yet. Press the trophy on a game to mark it.", drop: "No abandoned games. Mark one from its page when you give up on it.", up: "No liked games yet.", down: "No disliked games yet." }[tab];
+    empty = onlyMine ? "None of these games are on your platforms." : { own: "Nothing in your collection yet. Open a title and press “Owned?” to add it with the platform you own it on.", to: "Nothing to play yet. Press the bookmark on any game to add it here.", on: "You're not playing anything yet. Press the controller button on a game.", seen: "No finished games yet. Press the trophy on a game to mark it.", drop: "No abandoned games. Mark one from its page when you give up on it.", up: "No liked games yet.", down: "No disliked games yet." }[tab];
     const backlog = tab === "to" && all.length ? all.reduce((a, m) => a + (m.pt || 0), 0) : 0;
     tools.innerHTML = all.length || onlyMine ? `<div class="ltools"><span class="mut">${all.length} games${backlog ? ` · about ${fmtNum(backlog)} hours of play` : ""}</span>${tab === "to" ? `<button class="chip" id="onlyMine" aria-pressed="${onlyMine}">Only on my platforms${lock}</button>` : ""}<button class="btn ghost" id="shareList">${ICON.share}Share list${lock}</button></div>` : "";
     const os = $("#onlyMine");
@@ -566,12 +567,14 @@ async function showMovie(id) {
         <div class="hplats">${ppPills(pp, 14)}</div>
         <div class="overview" id="ovw"><p>${esc(desc ? (desc.length > 600 ? desc.slice(0, 600).replace(/\s+\S*$/, "") + "…" : desc) : "No description yet.")}</p>${desc.length > 600 ? `<button class="linkbtn" id="ovMore">Read more</button>` : ""}</div>
         <div class="crew">${devs.length ? `<span>Developed by <b>${esc(devs.map(d => d.name).join(", "))}</b></span>` : ""}${pubs.length ? `<span>Published by <b>${esc(pubs.map(d => d.name).join(", "))}</b></span>` : ""}</div>
-        <div class="myvote">${voteBtns}<button class="btn ghost" id="addList">${ICON.list}Add to list${isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}</button><button class="btn" id="shareBtn">${ICON.share}Share</button></div>
+        <div class="myvote">${voteBtns}<button class="btn ghost" id="addList">${ICON.list}Add to list${isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}</button>${ownBtn(m.id, plats)}<button class="btn" id="shareBtn">${ICON.share}Share</button></div>
       </div>
     </div>
   </section>
 
   <section class="sec" id="myDiary"></section>
+
+  ${dykSection(m)}
 
   <section class="sec"><h2>Ratings</h2><div class="scores">${scoreCards(m)}</div>
   ${(m.metacritic_platforms || []).length > 1 ? `<div class="mcplats">${m.metacritic_platforms.map(x => `<a class="chip sm" href="${esc(x.url || "#")}" target="_blank" rel="noopener">${esc(x.platform?.name || "")} <b>${x.metascore}</b></a>`).join("")}</div>` : ""}</section>
@@ -1044,6 +1047,7 @@ function applyPro() {
   const al = $("#addList"); if (al) al.innerHTML = `${ICON.list}Add to list${p ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}`;
 }
 const FEATURES = [
+  ["Owned collection", "Mark what you own and where: Steam, PlayStation, a physical copy and more."],
   ["No ads, anywhere", "A clean LevelHoney on every page."],
   ["Your own lists, shareable", "Make lists like “Best couch co-op” and send them to friends with a link."],
   ["Diary and your own ratings", "Rate games 1 to 10, log when you finished them, replays and private notes."],
@@ -1504,13 +1508,138 @@ addEventListener("hashchange", route);
 /* ---------- start ---------- */
 const GENRE_LIST = [["action", "Action"], ["adventure", "Adventure"], ["arcade", "Arcade"], ["board-games", "Board Games"], ["card", "Card"], ["casual", "Casual"], ["educational", "Educational"], ["family", "Family"], ["fighting", "Fighting"], ["indie", "Indie"], ["massively-multiplayer", "Massively Multiplayer"], ["platformer", "Platformer"], ["puzzle", "Puzzle"], ["racing", "Racing"], ["role-playing-games-rpg", "RPG"], ["shooter", "Shooter"], ["simulation", "Simulation"], ["sports", "Sports"], ["strategy", "Strategy"]];
 let started = false;
+
+/* ==========================================================
+   Owned collection (Pro), On this day, Did you know
+   ========================================================== */
+ICON.own = '<svg class="i" viewBox="0 0 24 24"><path d="M21 7.5 12 3 3 7.5v9L12 21l9-4.5zM12 5.2l5.9 2.9L12 11 6.1 8.1zM5 9.7l6 3v6l-6-3zm8 9v-6l6-3v6z"/></svg>';
+const OWN_FORMATS = [];
+const OWN_STORES = ["Physical copy", "Digital", "Steam", "Epic Games Store", "GOG", "PlayStation Store", "Xbox / Microsoft Store", "Nintendo eShop", "EA app", "Ubisoft Connect", "Battle.net", "itch.io", "Other"];
+const ownOf = id => st(String(id)).own || null;
+const ownLabel = o => o ? [...(o.p || []), ...(o.s || [])].join(", ") : "";
+function ownBtn(id, plats) {
+  const o = ownOf(id);
+  return `<button class="btn ghost own" data-own="${id}" data-plats="${esc((plats || []).join("|"))}" aria-pressed="${!!o}" title="${esc(o ? "Owned: " + ownLabel(o) : "Mark as owned")}">${ICON.own}${o ? "Owned" : "Owned?"}${isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}</button>`;
+}
+function syncOwn(id) {
+  $$(`[data-own="${id}"]`).forEach(b => { const o = ownOf(id); b.setAttribute("aria-pressed", !!o); b.title = o ? "Owned: " + ownLabel(o) : "Mark as owned"; b.innerHTML = `${ICON.own}${o ? "Owned" : "Owned?"}${isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}`; });
+  $$(`.card[data-mid="${id}"] .ownf`).forEach(f => f.remove());
+  if (ownOf(id)) $$(`.card[data-mid="${id}"] .poster`).forEach(p => p.insertAdjacentHTML("beforeend", `<span class="ownf" title="${esc(ownLabel(ownOf(id)))}">${ICON.own}</span>`));
+}
+function openOwn(id, plats) {
+  if (!isPro()) return openPro("Your owned collection is part of LevelHoney Pro.");
+  let m = $("#ownModal");
+  if (!m) { document.body.insertAdjacentHTML("beforeend", `<div class="modal" id="ownModal" role="dialog" aria-modal="true" aria-label="Owned" hidden><div class="mbox ownbox" id="ownBox"></div></div>`); m = $("#ownModal"); }
+  const o = ownOf(id) || { p: [], s: [] }, info = MOV.get(String(id)) || st(String(id));
+  const formats = [...new Set([...((plats || []).filter(Boolean).length ? plats.filter(Boolean) : ["PC", "PlayStation 5", "Xbox Series S/X", "Nintendo Switch"]), ...(o.p || [])])];
+  const stores = [...new Set([...OWN_STORES, ...(o.s || [])])];
+  const chips = (arr, sel, k) => arr.map(x => `<button type="button" class="chip" data-ok="${k}" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join("");
+  $("#ownBox").innerHTML = `<button class="x" data-close aria-label="Close">✕</button>
+    <h2>${ICON.own} I own ${esc(info.t || info.title || info.name || "this")}</h2>
+    <p class="mut">Where do you own it? Pick everything that applies.</p>
+    <h3 class="ownh">Platform</h3><div class="chips">${chips(formats, o.p || [], "p")}</div>
+    <h3 class="ownh">Format and store</h3><div class="chips">${chips(stores, o.s || [], "s")}</div>
+    <label class="ownh" for="ownNote">Note (edition, box set, who borrowed it…)</label>
+    <input id="ownNote" maxlength="120" value="${esc(o.n || "")}" placeholder="e.g. Steelbook, signed copy">
+    <div class="acts ownacts">${ownOf(id) ? `<button class="btn ghost danger" id="ownDel">Not owned any more</button>` : ""}<button class="btn" id="ownSave">Save</button></div>`;
+  $("#ownBox").onclick = e => { const c = e.target.closest("[data-ok]"); if (c) c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true"); };
+  $("#ownSave").onclick = () => {
+    const pick = k => $$(`#ownBox [data-ok="${k}"][aria-pressed="true"]`).map(c => c.dataset.v);
+    const own = { p: pick("p"), s: pick("s"), n: $("#ownNote").value.trim(), at: Date.now() };
+    if (!own.n) delete own.n;
+    setState(id, { own }); syncOwn(String(id)); m.hidden = true;
+    toast(own.p.length || own.s.length ? "Owned on " + ownLabel(own) : "Marked as owned");
+  };
+  const d = $("#ownDel"); if (d) d.onclick = () => { setState(id, { own: undefined }); syncOwn(String(id)); m.hidden = true; toast("Removed from your collection"); };
+  m.hidden = false;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-own]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); openOwn(b.dataset.own, (b.dataset.plats || "").split("|").filter(Boolean));
+}, true);
+let ownFilter = "";
+function ownTools() {
+  if (tab !== "own") { ownFilter = ""; return; }
+  const all = Object.values(db.games).filter(m => m.own), cnt = {};
+  all.forEach(m => [...(m.own.p || []), ...(m.own.s || [])].forEach(x => cnt[x] = (cnt[x] || 0) + 1));
+  const tags = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  if (ownFilter && !cnt[ownFilter]) ownFilter = "";
+  const tools = $("#listTools");
+  if (tags.length) tools.insertAdjacentHTML("beforeend", `<div class="chips ownfilter"><button class="chip" data-of="" aria-pressed="${!ownFilter}">All <b>${all.length}</b></button>${tags.map(([k, n]) => `<button class="chip" data-of="${esc(k)}" aria-pressed="${ownFilter === k}">${esc(k)} <b>${n}</b></button>`).join("")}</div>`);
+  const apply = () => $$("#listGrid .card[data-mid]").forEach(c => { const o = ownOf(c.dataset.mid); c.hidden = !!ownFilter && !(o && [...(o.p || []), ...(o.s || [])].includes(ownFilter)); });
+  $$(".ownfilter [data-of]").forEach(b => b.onclick = () => { ownFilter = b.dataset.of; $$(".ownfilter [data-of]").forEach(x => x.setAttribute("aria-pressed", x === b)); apply(); });
+  apply();
+}
+{ const _rl = renderList; renderList = function () { _rl(); ownTools(); $$("#listGrid .card[data-mid]").forEach(c => { if (ownOf(c.dataset.mid) && !c.querySelector(".ownf")) c.querySelector(".poster")?.insertAdjacentHTML("beforeend", `<span class="ownf" title="${esc(ownLabel(ownOf(c.dataset.mid)))}">${ICON.own}</span>`); }); }; }
+
+/* ---------- On this day ---------- */
+const otdKey = () => { const d = new Date(); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const otdDate = x => x.release_date || x.first_air_date || x.released || "";
+const yearsAgo = x => THIS_YEAR - +otdDate(x).slice(0, 4);
+const ago = n => n === 1 ? "1 year ago" : `${n} years ago`;
+async function loadOTD() {
+  const sec = $("#otd"); if (!sec) return;
+  try {
+    const r = await fetch("data/otd.json", { cache: "no-cache" }); if (!r.ok) return;
+    const items = ((await r.json()).days || {})[otdKey()] || [];
+    if (!items.length) return;
+    const top = items[0], nm0 = top.title || top.name;
+    $("#otdLead").innerHTML = `<b>${esc(nm0)}</b> was released today, ${ago(yearsAgo(top))}. ${items.length > 1 ? "Also born on this date:" : ""}`;
+    $("#otdRow").innerHTML = items.map(x => card(x).replace('<span class="yr">', `<span class="yr"><b class="ago">${ago(yearsAgo(x))}</b> · `)).join("");
+    sec.hidden = false;
+    loadHomeDYK(top);
+  } catch (e) { console.warn("otd", e); }
+}
+
+/* ---------- Did you know ---------- */
+const plural = (n, w) => `${fmtNum(n)} ${w}${n === 1 ? "" : "s"}`;
+const bigMoney = n => n >= 1e9 ? `$${(n / 1e9).toFixed(n >= 1e10 ? 0 : 1)} billion` : n >= 1e6 ? `$${Math.round(n / 1e6)} million` : `$${fmtNum(n)}`;
+function dykSection(m) {
+  const f = dykFacts(m).slice(0, 4);
+  return f.length ? `<section class="sec dyk"><h2>Did you know?</h2><ul>${f.map(x => `<li>${x}</li>`).join("")}</ul></section>` : "";
+}
+async function loadHomeDYK(top) {
+  const box = $("#homeDyk"); if (!box) return;
+  const ck = "levelhoney.dyk." + otdKey();
+  try {
+    let fact = sessionStorage.getItem(ck);
+    if (!fact) {
+      const facts = dykFacts(await (id => rawg(`/games/${id}`))(top.id));
+      if (!facts.length) return;
+      fact = facts[rnd(Math.min(facts.length, 3))];
+      try { sessionStorage.setItem(ck, fact); } catch {}
+    }
+    box.innerHTML = `<span class="dykq">Did you know?</span> <a href="#game/${top.id}">${esc(top.title || top.name)}</a>: ${fact}`;
+    box.hidden = false;
+  } catch (e) { console.warn("dyk", e); }
+}
+
+function dykFacts(m) {
+  if (!m) return [];
+  const f = [], s = m.added_by_status || {};
+  if (m.playtime) f.push(`Players spend about <b>${plural(m.playtime, "hour")}</b> on it on average.`);
+  const started = (s.beaten || 0) + (s.dropped || 0) + (s.playing || 0);
+  if (started >= 200) f.push(`Of the RAWG players who started it, <b>${Math.round((s.beaten || 0) / started * 100)}%</b> finished it and ${Math.round((s.dropped || 0) / started * 100)}% gave up.`);
+  if (m.metacritic >= 90) f.push(`With a Metascore of <b>${m.metacritic}</b>, it's one of the best-reviewed games ever.`);
+  else if (m.metacritic) f.push(`Critics gave it a Metascore of <b>${m.metacritic}</b>.`);
+  if (m.achievements_count >= 20) f.push(`It has <b>${fmtNum(m.achievements_count)} achievements</b> to unlock.`);
+  const np = (m.platforms || []).length;
+  if (np >= 4) f.push(`It came out on <b>${np} platforms</b>, including ${esc(m.platforms.slice(0, 3).map(p => p.platform.name).join(", "))}.`);
+  else if (np === 1) f.push(`It's a <b>${esc(m.platforms[0].platform.name)}</b> exclusive.`);
+  if (m.added >= 1000) f.push(`<b>${fmtNum(m.added)}</b> RAWG players have it in their library.`);
+  const yrs = m.released && m.released <= todayStr() ? THIS_YEAR - +m.released.slice(0, 4) : 0;
+  if (yrs >= 15) f.push(`It came out <b>${yrs} years ago</b>, in ${m.released.slice(0, 4)}.`);
+  if ((m.developers || []).length >= 2) f.push(`<b>${m.developers.length} studios</b> worked on it, led by ${esc(m.developers[0].name)}.`);
+  return f;
+}
+
 async function start() {
   applyPro(); revalidatePro(); fillAds();
   // RAWG's genre list rarely changes: show it right away, update counts when the real list arrives
   if (!GENRES.length) GENRES = GENRE_LIST.map(([slug, name]) => ({ slug, name, games_count: 0 }));
   const showGenres = () => { const v = $("#fGenre").value; $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${esc(g.slug)}">${esc(g.name)}</option>`).join(""); $("#fGenre").value = v; loadGenreChips(); renderAdv(); };
   showGenres();
-  loadHero(); spin(); loadMood(); browse(true);
+  loadHero(); spin(); loadOTD(); loadMood(); browse(true);
   if (!started) { started = true; route(); }
   rawg("/genres", { page_size: 40 }).then(d => { GENRES = d.results.sort((a, b) => a.name.localeCompare(b.name)); showGenres(); })
     .catch(e => console.warn("RAWG", e));
