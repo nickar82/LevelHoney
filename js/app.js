@@ -210,8 +210,29 @@ async function loadHero() {
 
 /* ---------- discover ---------- */
 let spinSrc = "pop";
+/* fake slot-machine spin: flicks through posters already on the page, slowing down, then lands on the pick */
+function spinReel(box) {
+  if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  const srcs = [...new Set([...document.querySelectorAll("#grid .poster img, .row .poster img, .card .poster img")]
+    .map(i => i.currentSrc || i.src).filter(s => s && !s.startsWith("data:")))].sort(() => Math.random() - .5).slice(0, 16);
+  if (srcs.length < 4) return Promise.resolve();
+  srcs.forEach(s => { new Image().src = s; });
+  box.classList.remove("landed"); box.classList.add("spinning");
+  box.innerHTML = `<div class="reel"><div class="poster"><img alt=""></div></div><div><p class="small" style="margin:0">Spinning…</p><h3 class="reel-t">?</h3><div class="reel-bar"><i></i></div></div>`;
+  const img = box.querySelector(".reel img"), fr = img.parentElement, t = box.querySelector(".reel-t");
+  return (async () => {
+    let d = 55;
+    for (let i = 0; i < srcs.length; i++) {
+      img.src = srcs[i]; fr.classList.remove("tick"); void fr.offsetWidth; fr.classList.add("tick");
+      t.textContent = "?".repeat(1 + (i % 3));
+      await new Promise(r => setTimeout(r, d)); d = Math.min(d * 1.17, 340);
+    }
+    box.classList.remove("spinning"); box.classList.add("landed");
+  })();
+}
 async function spin() {
   const box = $("#spin"), src = isPro() ? spinSrc : "pop", lk = isPro() ? "" : " (Pro)";
+  const reel = spinReel(box);
   const sel = `<label class="spinsrc">Pick from <select id="spinSrc"><option value="pop" ${src === "pop" ? "selected" : ""}>Popular games</option><option value="to" ${src === "to" ? "selected" : ""}>My To-play list${lk}</option><option value="mine" ${src === "mine" ? "selected" : ""}>Games on my platforms${lk}</option><option value="short" ${src === "short" ? "selected" : ""}>Short games, under 10 hours${lk}</option></select></label>`;
   try {
     let m;
@@ -231,8 +252,9 @@ async function spin() {
       m = pool[rnd(pool.length)];
     }
     remember(m);
+    await reel;
     box.innerHTML = `<a class="card" href="#game/${m.id}" data-mid="${m.id}"><div class="poster">${m.background_image ? `<img src="${esc(IMG(m.background_image, 640))}" alt="">` : `<div class="noimg">${esc(m.name)}</div>`}</div></a><div><p class="small" style="margin:0">Your next game</p><h3>${esc(m.name)}</h3><span class="mut">${year(m.released)}${m.metacritic ? ` · Metascore ${m.metacritic}` : m.rating ? ` · ★ ${Number(m.rating).toFixed(1)}` : ""}${m.playtime ? ` · about ${m.playtime}h` : ""}</span><div class="acts"><button class="btn" id="spinAgain">Spin again</button><a class="btn ghost" href="#game/${m.id}">Open page</a><button class="btn ghost" data-act="to" data-id="${m.id}" aria-pressed="${pressed(String(m.id), "to")}">${ICON.to}To play</button></div>${sel}</div>`;
-  } catch (e) { box.innerHTML = `<div class="spin-empty">${e && e.msg ? `<p class="mut">${esc(e.msg)}</p>` : errBox(e)}${sel}<div class="acts"><button class="btn" id="spinAgain">Spin again</button></div></div>`; }
+  } catch (e) { await reel; box.innerHTML = `<div class="spin-empty">${e && e.msg ? `<p class="mut">${esc(e.msg)}</p>` : errBox(e)}${sel}<div class="acts"><button class="btn" id="spinAgain">Spin again</button></div></div>`; }
   const sl = $("#spinSrc"); if (sl) sl.onchange = () => { if (sl.value !== "pop" && !isPro()) { sl.value = "pop"; return openPro("Smart spin is part of LevelHoney Pro."); } spinSrc = sl.value; spin(); };
   const ag = $("#spinAgain"); if (ag) ag.onclick = spin;
 }
