@@ -15,13 +15,13 @@ const GAMES = [
   { id: "duke2", src: ia("duke-nukem2-sw", "duke2.zip"), exe: "NUKEM2.EXE", cycles: "auto" },
   { id: "crystal", src: ia("Crystal-cave-sw1", "crystal.zip"), exe: "CC1.EXE", cycles: "auto" },
   { id: "bash", src: ia("monster-bash1-sw", "bash.zip"), exe: "BASH1.EXE", cycles: "auto" },
-  { id: "stryker", src: ia("MajorStryker", "MajorStrykerV1.3sw1993apogeeSoftwareLtd.action.zip"), exe: "STRYKER.EXE", cycles: "auto" },
+  { id: "stryker", src: ia("MajorStryker", "MajorStrykerV1.3sw1993apogeeSoftwareLtd.action.zip"), exe: "MAJOR.EXE", cycles: "auto" },
   { id: "raptor", src: ia("Raptor-sw1", "raptor.zip"), exe: "RAP.EXE", cycles: "max" },
   { id: "blake", src: ia("Bs-aog-sw1", "bstone.zip"), exe: "BS_AOG.EXE", cycles: "max" },
   { id: "duke3d", src: ia("3dduke13SW", "emulator.zip"), exe: "DUKE3D.EXE", cycles: "max" },
-  { id: "jill", src: ia("jill1-sw", "jill.zip"), exe: "JILL1.EXE", cycles: "auto" },
+  { id: "jill", src: ia("jill1-sw", "jill.zip"), exe: "JILL.BAT", cycles: "auto" },
   { id: "pinball", src: ia("Epic-pinball-sw1", "pinball.zip"), exe: "PINBALL.EXE", cycles: "max" },
-  { id: "xargon", src: ia("xargon1-sw", "xargon.zip"), exe: "XARGON.EXE", cycles: "auto" },
+  { id: "xargon", src: ia("xargon1-sw", "xargon.zip"), exe: "XARGON.BAT", cycles: "auto" },
   { id: "kens", src: ia("msdos_KENSLABY_shareware", "KENSLABY.zip"), exe: "KEN.EXE", cycles: "auto" },
   { id: "tyrian", src: ia("TyrianV2.1SW1996EpicMegaGamesInc.Action", "Tyrian v2.0 [SW] (1996)(Epic MegaGames, Inc.) [Action].zip"), exe: "TYRIAN.EXE", cycles: "max" },
   { id: "heretic", src: ia("hereticsw", "hereticsw.zip"), exe: "HERETIC.EXE", cycles: "max" },
@@ -31,7 +31,6 @@ const GAMES = [
   { id: "catacomb", src: ia("TheCatacombAbyss", "CatacombAbyssTheV1.12sw1992softdiskPublishingaction.zip"), exe: "START.EXE", cycles: "auto" },
   { id: "stargunner", src: ia("msdos_STARGUNNER_shareware", "STARGUNNER.zip"), exe: "STARGUN.EXE", cycles: "max" },
   { id: "jazzxmas", src: ia("msdos_jjxmas95_shareware", "msdos_jjxmas95_shareware.zip"), exe: "JAZZ.EXE", cycles: "max" },
-  { id: "hocus", src: ia("hocus-pocus_202009", "Hocus Pocus.zip"), exe: "HOCUS.EXE", cycles: "max" },
 ];
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
 

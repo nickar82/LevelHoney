@@ -6,6 +6,9 @@ on:
         type: choice
         options: [build, find]
         default: build
+      only:
+        type: string
+        default: ""
       titles:
         type: string
         default: ""
@@ -25,6 +28,8 @@ jobs:
           TITLES: ${{ inputs.titles }}
       - if: inputs.mode == 'build'
         run: node tools/classics-build.mjs
+        env:
+          ONLY: ${{ inputs.only }}
       - if: inputs.mode == 'build'
         run: |
           git config user.name "honey-bot"; git config user.email "honey-bot@users.noreply.github.com"
