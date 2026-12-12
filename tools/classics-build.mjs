@@ -40,7 +40,7 @@ for (const g of GAMES) {
       start = "PLAY.BAT";
     }
     fs.writeFileSync(`${root}/.jsdos/dosbox.conf`, [
-      "[sdl]", "autolock=true", "", "[dosbox]", "machine=svga_s3", "memsize=16", "",
+      "[sdl]", "autolock=false", "", "[dosbox]", "machine=svga_s3", "memsize=16", "",
       "[cpu]", "core=auto", "cputype=auto", `cycles=${g.cycles}`, "",
       "[sblaster]", "sbtype=sb16", "", "[autoexec]", "echo off", "mount c .", "c:", start, ""].join("\n"));
     const dest = path.resolve(`${OUT}/${g.id}.jsdos`);
