@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [find, build]
+        options: [build]
         default: build
 permissions:
   contents: write
@@ -16,8 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - if: inputs.mode == 'find'
-        run: node tools/classics-find.mjs
       - if: inputs.mode == 'build'
         run: node tools/classics-build.mjs
       - if: inputs.mode == 'build'

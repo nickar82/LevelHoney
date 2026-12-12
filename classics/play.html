@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play classic games free in your browser | LevelHoney Classics</title>
+<meta name="description" content="Play legally free classic DOS games in your browser on LevelHoney Classics.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../css/style.css?v=20">
+<link rel="stylesheet" href="classics.css?v=1">
+<link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../" aria-label="LevelHoney home"><img class="cl-mark" src="../assets/logo.svg" alt=""><span class="word">LEVEL<b>HONEY</b></span></a>
+  <nav class="links" aria-label="Main">
+    <a href="../#trending">Trending</a>
+    <a href="../#browse">All games</a>
+    <a href="./" class="on">← All classics</a>
+  </nav>
+</header>
+
+<main class="pl-wrap">
+  <div class="pl-top">
+    <div><h1 id="title">Classics</h1><p class="cl-meta" id="meta"></p></div>
+    <a class="chip" id="buy" target="_blank" rel="noopener" hidden>Get the full game ↗</a>
+  </div>
+  <div class="pl-screen">
+    <div id="dos"></div>
+    <button class="pl-start" id="start" aria-label="Start the game">
+      <span class="big">▶</span>
+      <b>Click to start</b>
+      <span class="small">Runs in your browser. Best with a keyboard.</span>
+    </button>
+  </div>
+  <div class="pl-info">
+    <p class="pl-keys" id="keys"></p>
+    <p class="cl-lic" id="lic"></p>
+  </div>
+</main>
+
+<script src="games.js?v=1"></script>
+<script src="https://v8.js-dos.com/latest/js-dos.js"></script>
+<script>
+(() => {
+  const id = new URLSearchParams(location.search).get("g");
+  const g = (window.CLASSICS || []).find(x => x.id === id && x.play);
+  if (!g) { location.replace("./"); return; }
+  document.title = `Play ${g.title} free in your browser | LevelHoney Classics`;
+  document.getElementById("title").textContent = g.title;
+  document.getElementById("meta").textContent = `${g.year} · ${g.dev} · ${g.license}`;
+  document.getElementById("keys").innerHTML = "<span>Controls:</span> " + g.keys.replace(/[<>&]/g, "") + "<br><span>Fullscreen:</span> button in the emulator menu";
+  document.getElementById("lic").innerHTML = `<b>${g.license}.</b> ${g.licenseNote}`;
+  if (g.buy) { const b = document.getElementById("buy"); b.href = g.buy; b.hidden = false; }
+  const btn = document.getElementById("start");
+  btn.onclick = () => {
+    btn.remove();
+    Dos(document.getElementById("dos"), {
+      url: new URL(`bundles/${g.play}.jsdos`, location.href).href,
+      autoStart: true,
+      theme: "dark",
+      noSocialLinks: true
+    });
+  };
+})();
+</script>
+</body>
+</html>

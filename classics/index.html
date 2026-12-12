@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Classics: free retro games to play in your browser | LevelHoney</title>
+<meta name="description" content="Classic DOS games you can play free in your browser or download legally: DOOM, Wolfenstein 3D, Commander Keen, Bio Menace, Daggerfall, Command & Conquer and more. Only games their owners made free.">
+<link rel="canonical" href="https://levelhoney.com/classics/">
+<meta property="og:site_name" content="LevelHoney">
+<meta property="og:title" content="LevelHoney Classics: free retro games">
+<meta property="og:description" content="Play DOOM, Wolfenstein 3D, Commander Keen and Bio Menace in your browser, legally and free.">
+<meta property="og:url" content="https://levelhoney.com/classics/">
+<meta property="og:image" content="https://levelhoney.com/assets/og.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../css/style.css?v=20">
+<link rel="stylesheet" href="classics.css?v=1">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../" aria-label="LevelHoney home"><img class="cl-mark" src="../assets/logo.svg" alt=""><span class="word">LEVEL<b>HONEY</b></span></a>
+  <nav class="links" aria-label="Main">
+    <a href="../#trending">Trending</a>
+    <a href="../#discover">Discover</a>
+    <a href="../#browse">All games</a>
+    <a href="./" aria-current="page" class="on">Classics</a>
+  </nav>
+</header>
+
+<main>
+  <section class="cl-hero band">
+    <div class="wrap">
+      <p class="cl-kicker">Free · Legal · No install</p>
+      <h1>Classics</h1>
+      <p class="cl-lead">Legendary PC games you can play right here in your browser, or download for free. Only games whose owners made them free to share: shareware episodes and official freeware releases.</p>
+      <div class="cl-filters" role="group" aria-label="Show">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="play">▶ Play in browser</button>
+        <button class="chip" data-f="get">⬇ Free download</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band cl-band">
+    <div class="wrap"><div class="cl-grid" id="grid"></div></div>
+  </section>
+
+  <section class="band dark2">
+    <div class="wrap cl-about">
+      <h2>Why these games?</h2>
+      <p>Old games are not free just because they are old. Almost every "abandonware" game still has an owner. That's why LevelHoney Classics only has games whose owners chose to give them away: <b>shareware episodes</b>, which were made to be copied and shared ("try before you buy"), and <b>freeware releases</b>, where the owner made the full game free.</p>
+      <p>Browser games run in <a href="https://js-dos.com" target="_blank" rel="noopener">js-dos</a>, a DOS emulator in your browser, with the original game files. Downloads link to the owner or to the project the owner works with. Did you like a shareware episode? The full game is usually a few euros on Steam or GOG, and buying it supports the people who keep these games alive.</p>
+      <p class="small">Game names and logos belong to their owners. Is something here that shouldn't be? Write to <a href="mailto:info@nickar82.com">info@nickar82.com</a> and we'll remove it right away.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="logo" href="../"><img class="cl-mark" src="../assets/logo.svg" alt=""><span class="word">LEVEL<b>HONEY</b></span></a>
+    <p>A <a href="https://www.nickar82.com" target="_blank" rel="noopener">Nickar82</a> project · Movies on <a href="https://flickhoney.com" target="_blank" rel="noopener">Flickhoney</a> · Series on <a href="https://bingehoney.com" target="_blank" rel="noopener">BingeHoney</a> · Music on <a href="https://tunehoney.com" target="_blank" rel="noopener">TuneHoney</a></p></div>
+    <p class="credit">Game images from <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>. Browser emulation by <a href="https://js-dos.com" target="_blank" rel="noopener">js-dos</a>.</p>
+  </div>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="games.js?v=1"></script>
+<script>
+(() => {
+  const KEY = (window.LEVELHONEY_CONFIG || {}).RAWG_KEY;
+  const grid = document.getElementById("grid");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  grid.innerHTML = CLASSICS.map(g => `
+    <article class="cl-card" data-kind="${g.play ? "play" : "get"}" id="c-${g.id}">
+      <a class="cl-img" ${g.play ? `href="play.html?g=${g.id}"` : `href="${esc(g.get)}" target="_blank" rel="noopener"`} aria-label="${esc(g.title)}">
+        <span class="cl-ph">${esc(g.title)}</span>
+        <span class="cl-badge ${g.play ? "p" : ""}">${g.play ? "▶ Play in browser" : "⬇ Free download"}</span>
+      </a>
+      <div class="cl-body">
+        <h3>${esc(g.title)}</h3>
+        <p class="cl-meta">${g.year} · ${esc(g.dev)} · ${esc(g.genre)}</p>
+        <p class="cl-blurb">${esc(g.blurb)}</p>
+        <p class="cl-lic" title="${esc(g.licenseNote)}"><b>${esc(g.license)}.</b> ${esc(g.licenseNote)}</p>
+        <div class="cl-btns">
+          ${g.play ? `<a class="btn" href="play.html?g=${g.id}">▶ Play now</a>` : `<a class="btn" href="${esc(g.get)}" target="_blank" rel="noopener">⬇ ${esc(g.getLabel)}</a>`}
+          <a class="chip cl-more" href="../#game/${esc(g.rawg)}" hidden>Game page</a>
+        </div>
+      </div>
+    </article>`).join("");
+
+  document.querySelectorAll(".cl-filters .chip").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".cl-filters .chip").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".cl-card").forEach(c => c.hidden = b.dataset.f !== "all" && c.dataset.kind !== b.dataset.f);
+  });
+
+  // Pictures and game-page links from RAWG (same data as the rest of LevelHoney)
+  if (!KEY) return;
+  CLASSICS.forEach(async g => {
+    try {
+      const r = await fetch(`https://api.rawg.io/api/games/${g.rawg}?key=${KEY}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      const card = document.getElementById("c-" + g.id);
+      if (d.background_image) {
+        const img = d.background_image.replace("/media/games/", "/media/crop/600/400/games/");
+        card.querySelector(".cl-img").style.backgroundImage = `url("${img}")`;
+        card.querySelector(".cl-img").classList.add("has");
+      }
+      const more = card.querySelector(".cl-more");
+      more.href = "../#game/" + d.slug; more.hidden = false;
+    } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

@@ -180,6 +180,7 @@ writeFile(`${S.folder}/index.html`, page(
   `if(!location.hash)history.replaceState(null,"",location.pathname+"#browse");`));
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
-const sm = [`${S.host}/`, hubUrl, ...urls].map((u, i) => `<url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>${i < 2 ? "daily" : "weekly"}</changefreq><priority>${i === 0 ? "1.0" : i === 1 ? "0.8" : "0.6"}</priority></url>`).join("\n");
+const extra = fs.existsSync(path.join(ROOT, "classics/index.html")) ? [`${S.host}/classics/`] : [];
+const sm = [`${S.host}/`, hubUrl, ...extra, ...urls].map((u, i) => `<url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>${i < 2 ? "daily" : "weekly"}</changefreq><priority>${i === 0 ? "1.0" : i === 1 ? "0.8" : "0.6"}</priority></url>`).join("\n");
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sm}\n</urlset>\n`);
 console.log(`Wrote ${urls.length} pages, /${S.folder}/ and sitemap.xml`);
