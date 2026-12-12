@@ -4,7 +4,7 @@
 window.CLASSICS = [
   {
     id: "doom", title: "DOOM", year: 1993, dev: "id Software", genre: "Shooter",
-    play: "doom", rawg: "doom",
+    play: "doom", rawg: "doom-2",
     license: "Shareware episode",
     licenseNote: "Episode 1, Knee-Deep in the Dead, was released as shareware and id Software confirmed that the shareware version is freely distributable.",
     blurb: "The shooter that changed everything. Fight your way out of a Mars base overrun by demons.",
@@ -22,7 +22,7 @@ window.CLASSICS = [
   },
   {
     id: "keen1", title: "Commander Keen: Marooned on Mars", year: 1990, dev: "id Software", genre: "Platformer",
-    play: "keen1", rawg: "commander-keen-in-invasion-of-the-vorticons",
+    play: "keen1", rawg: "commander-keen-marooned-on-mars",
     license: "Shareware episode",
     licenseNote: "Episode 1 of Invasion of the Vorticons was released by Apogee as shareware for free distribution. Try before you buy!",
     blurb: "Billy Blaze, 8-year-old genius, must find the four stolen parts of his ship on Mars.",
@@ -80,7 +80,7 @@ window.CLASSICS = [
   },
   {
     id: "daggerfall", title: "The Elder Scrolls II: Daggerfall", year: 1996, dev: "Bethesda Softworks", genre: "RPG",
-    rawg: "the-elder-scrolls-ii-daggerfall",
+    rawg: "the-elder-scrolls-chapter-two-daggerfall",
     license: "Free from Bethesda",
     licenseNote: "Bethesda made Daggerfall free in 2009 for the series' 15th anniversary.",
     blurb: "A world the size of Great Britain. Still one of the biggest RPGs ever.",
@@ -88,7 +88,7 @@ window.CLASSICS = [
   },
   {
     id: "cnc", title: "Command & Conquer", year: 1995, dev: "Westwood Studios", genre: "Strategy",
-    rawg: "command-conquer",
+    rawg: "command-conquer-old",
     license: "Freeware (EA, 2007)",
     licenseNote: "EA made the original Command & Conquer freeware in 2007. CnCNet offers it patched for modern Windows.",
     blurb: "GDI against Nod in the RTS that defined the genre.",
