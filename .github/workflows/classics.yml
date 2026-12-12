@@ -4,8 +4,11 @@ on:
     inputs:
       mode:
         type: choice
-        options: [build]
+        options: [build, find]
         default: build
+      titles:
+        type: string
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -16,6 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - if: inputs.mode == 'find'
+        run: node tools/classics-find.mjs
+        env:
+          TITLES: ${{ inputs.titles }}
       - if: inputs.mode == 'build'
         run: node tools/classics-build.mjs
       - if: inputs.mode == 'build'
