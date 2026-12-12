@@ -1,0 +1,27 @@
+name: Classics
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [find, build]
+        default: build
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - if: inputs.mode == 'find'
+        run: node tools/classics-find.mjs
+      - if: inputs.mode == 'build'
+        run: node tools/classics-build.mjs
+      - if: inputs.mode == 'build'
+        run: |
+          git config user.name "honey-bot"; git config user.email "honey-bot@users.noreply.github.com"
+          git add classics; git diff --cached --quiet && exit 0
+          git commit -m "Classics: build game bundles"; git pull --rebase -q origin main; git push
