@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Retro archive: old games from 1970 to 2005 | LevelHoney</title>
+<meta name="description" content="Browse thousands of retro games from 1970 to 2005 by decade, platform and genre: DOS, Amiga, NES, SNES, Mega Drive, PlayStation and more. Ratings, screenshots and where to buy.">
+<link rel="canonical" href="https://levelhoney.com/retro/">
+<meta property="og:site_name" content="LevelHoney">
+<meta property="og:title" content="LevelHoney Retro archive">
+<meta property="og:description" content="Thousands of old games by decade, platform and genre, plus a random game button.">
+<meta property="og:url" content="https://levelhoney.com/retro/">
+<meta property="og:image" content="https://levelhoney.com/assets/og.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/css/style.css?v=20">
+<link rel="stylesheet" href="/classics/classics.css?v=2">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="/" aria-label="LevelHoney home"><img class="cl-mark" src="/assets/logo.svg" alt=""><span class="word">LEVEL<b>HONEY</b></span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/#trending">Trending</a>
+    <a href="/#discover">Discover</a>
+    <a href="/#browse">All games</a>
+    <a href="/classics/">Classics</a>
+    <a href="/retro/" aria-current="page" class="on">Retro</a>
+  </nav>
+</header>
+
+<main>
+  <section class="cl-hero band">
+    <div class="wrap">
+      <p class="cl-kicker">1970 – 2005 · DOS · Amiga · Consoles</p>
+      <h1>Retro</h1>
+      <p class="cl-lead">Thousands of old games: ratings, screenshots, platforms and where to buy them today. Want to play some right now? Try <a href="/classics/">Classics</a>, free games you can play in your browser.</p>
+    </div>
+  </section>
+
+  <section class="band" id="archive">
+    <div class="wrap">
+            <div class="ar-bar">
+        <div class="cl-filters" role="group" aria-label="Decade">
+          <button class="chip" data-dec="1970s">70s</button>
+          <button class="chip" data-dec="1980s">80s</button>
+          <button class="chip on" data-dec="1990s">90s</button>
+          <button class="chip" data-dec="2000-2005">2000-05</button>
+          <button class="chip" data-dec="all">All</button>
+        </div>
+        <select id="archPlat" class="ar-sel" aria-label="Platform"><option value="">All platforms</option></select>
+        <select id="archGenre" class="ar-sel" aria-label="Genre"></select>
+        <select id="archOrder" class="ar-sel" aria-label="Sort">
+          <option value="-added">Most popular</option>
+          <option value="-rating">Best rated</option>
+          <option value="-released">Newest first</option>
+          <option value="released">Oldest first</option>
+          <option value="name">A to Z</option>
+        </select>
+        <button class="btn" id="archRandom">🎲 Random game</button>
+      </div>
+      <p class="small" id="archNote" aria-live="polite"></p>
+      <div class="ar-grid" id="arch"></div>
+      <p style="text-align:center;margin-top:20px"><button class="chip" id="archMore" hidden>Load more</button></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="logo" href="/"><img class="cl-mark" src="/assets/logo.svg" alt=""><span class="word">LEVEL<b>HONEY</b></span></a>
+    <p>A <a href="https://www.nickar82.com" target="_blank" rel="noopener">Nickar82</a> project · Movies on <a href="https://flickhoney.com" target="_blank" rel="noopener">Flickhoney</a> · Series on <a href="https://bingehoney.com" target="_blank" rel="noopener">BingeHoney</a> · Music on <a href="https://tunehoney.com" target="_blank" rel="noopener">TuneHoney</a></p></div>
+    <p class="credit">Game images from <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>. Browser emulation by <a href="https://js-dos.com" target="_blank" rel="noopener">js-dos</a>.</p>
+  </div>
+</footer>
+
+<script src="/js/config.js"></script>
+<script src="/classics/archive.js?v=2" defer></script>
+</body>
+</html>

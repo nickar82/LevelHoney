@@ -23,7 +23,7 @@
     if (st.genre) q.genres = st.genre;
     return q;
   }
-  const card = g => `<a class="ar-card" href="../#game/${esc(g.slug)}">
+  const card = g => `<a class="ar-card" href="/#game/${esc(g.slug)}">
       <span class="ar-img"${g.background_image ? ` style="background-image:url('${esc(g.background_image.replace("/media/games/", "/media/crop/600/400/games/"))}')"` : ""}></span>
       <span class="ar-t">${esc(g.name)}</span>
       <span class="ar-m">${esc((g.released || "").slice(0, 4))}${g.rating ? ` · ★ ${g.rating.toFixed(1)}` : ""}${g.parent_platforms ? " · " + esc(g.parent_platforms.map(p => p.platform.name).slice(0, 3).join(", ")) : ""}</span>
@@ -59,7 +59,7 @@
         const i = Math.floor(Math.random() * n);
         const d = await API("games", { ...query(Math.floor(i / 40) + 1), page_size: 40 });
         const g = d.results[i % 40] || d.results[0];
-        if (g) { location.href = "../#game/" + g.slug; return; }
+        if (g) { location.href = "/#game/" + g.slug; return; }
       }
     } catch (e) {}
     b.disabled = false; b.textContent = "🎲 Random game";
