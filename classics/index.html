@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../css/style.css?v=20">
-<link rel="stylesheet" href="classics.css?v=1">
+<link rel="stylesheet" href="classics.css?v=2">
 </head>
 <body>
 <header class="nav">
@@ -34,7 +34,7 @@
     <div class="wrap">
       <p class="cl-kicker">Free · Legal · No install</p>
       <h1>Classics</h1>
-      <p class="cl-lead">Legendary PC games you can play right here in your browser, or download for free. Only games whose owners made them free to share: shareware episodes and official freeware releases.</p>
+      <p class="cl-lead">Legendary PC games you can play right here in your browser, or download for free, plus a <a href="#archive">retro archive</a> of thousands of old games. Only games whose owners made them free to share: shareware episodes and official freeware releases.</p>
       <div class="cl-filters" role="group" aria-label="Show">
         <button class="chip on" data-f="all">All</button>
         <button class="chip" data-f="play">▶ Play in browser</button>
@@ -47,7 +47,36 @@
     <div class="wrap"><div class="cl-grid" id="grid"></div></div>
   </section>
 
-  <section class="band dark2">
+  <section class="band dark2" id="archive">
+    <div class="wrap">
+      <h2>Retro archive</h2>
+      <p class="mut">Thousands of old games from 1970 to 2005: ratings, screenshots, platforms and where to buy today. Info only, no downloads.</p>
+      <div class="ar-bar">
+        <div class="cl-filters" role="group" aria-label="Decade">
+          <button class="chip" data-dec="1970s">70s</button>
+          <button class="chip" data-dec="1980s">80s</button>
+          <button class="chip on" data-dec="1990s">90s</button>
+          <button class="chip" data-dec="2000-2005">2000-05</button>
+          <button class="chip" data-dec="all">All</button>
+        </div>
+        <select id="archPlat" class="ar-sel" aria-label="Platform"><option value="">All platforms</option></select>
+        <select id="archGenre" class="ar-sel" aria-label="Genre"></select>
+        <select id="archOrder" class="ar-sel" aria-label="Sort">
+          <option value="-added">Most popular</option>
+          <option value="-rating">Best rated</option>
+          <option value="-released">Newest first</option>
+          <option value="released">Oldest first</option>
+          <option value="name">A to Z</option>
+        </select>
+        <button class="btn" id="archRandom">🎲 Random game</button>
+      </div>
+      <p class="small" id="archNote" aria-live="polite"></p>
+      <div class="ar-grid" id="arch"></div>
+      <p style="text-align:center;margin-top:20px"><button class="chip" id="archMore" hidden>Load more</button></p>
+    </div>
+  </section>
+
+  <section class="band">
     <div class="wrap cl-about">
       <h2>Why these games?</h2>
       <p>Old games are not free just because they are old. Almost every "abandonware" game still has an owner. That's why LevelHoney Classics only has games whose owners chose to give them away: <b>shareware episodes</b>, which were made to be copied and shared ("try before you buy"), and <b>freeware releases</b>, where the owner made the full game free.</p>
@@ -66,7 +95,8 @@
 </footer>
 
 <script src="../js/config.js"></script>
-<script src="games.js?v=2"></script>
+<script src="games.js?v=3"></script>
+<script src="archive.js?v=1" defer></script>
 <script>
 (() => {
   const KEY = (window.LEVELHONEY_CONFIG || {}).RAWG_KEY;
